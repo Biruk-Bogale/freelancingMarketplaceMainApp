@@ -18,7 +18,7 @@ export function WorkSection() {
         </div>
         <p className="max-w-sm text-sm leading-6 text-[#6c706a]">
           Whether you’re hiring one exceptional freelancer or engaging a full
-          agency, OneMarketplace.io makes every step clear and secure.
+          agency, ZialemMarketplace.io makes every step clear and secure.
         </p>
       </div>
 

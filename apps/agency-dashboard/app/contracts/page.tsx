@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ContractsDashboard } from "./contracts-dashboard";
 
 export const metadata: Metadata = {
-  title: "Agency Contracts | OneMarketplace.io",
+  title: "Agency Contracts | ZialemMarketplace.io",
   description:
     "Manage agency contracts, milestones, client approvals, and work submissions.",
 };

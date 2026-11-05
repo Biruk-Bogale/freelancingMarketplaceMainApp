@@ -14,11 +14,11 @@ export default function ForgotPasswordPage() {
         <Link
           href="/"
           className="inline-flex items-center gap-2.5"
-          aria-label="OneMarketplace.io home"
+          aria-label="ZialemMarketplace.io home"
         >
           <BrandMark />
           <span className="text-xl font-semibold tracking-tight">
-            OneMarketplace.io
+            ZialemMarketplace.io
           </span>
         </Link>
       </header>

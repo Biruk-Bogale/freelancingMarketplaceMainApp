@@ -16,7 +16,7 @@ export function AgenciesSection() {
                 width="15"
                 strokeWidth="1.5"
               ></Icon>
-              OneMarketplace.io for agencies
+              ZialemMarketplace.io for agencies
             </span>
             <h2 className="mt-7 max-w-lg font-['Fraunces'] text-4xl font-medium tracking-tight text-white sm:text-5xl">
               Your agency, in a stronger room.

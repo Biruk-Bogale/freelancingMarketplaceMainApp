@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { MessagesDashboard } from "./messages-dashboard";
 
 export const metadata: Metadata = {
-  title: "Agency Messages | OneMarketplace.io",
+  title: "Agency Messages | ZialemMarketplace.io",
   description:
     "Manage agency conversations with clients about proposals and contracts.",
 };

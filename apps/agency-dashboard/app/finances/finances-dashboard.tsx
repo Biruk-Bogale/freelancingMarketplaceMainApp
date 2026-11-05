@@ -55,7 +55,7 @@ export function FinancesDashboard({
 
   const downloadStatement = (period: string) => {
     const statementId = `OMS-AGENCY-2026-${period.replace(/\D/g, "") || "YTD"}-ND`;
-    const content = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Agency Earnings Statement</title><style>body{font-family:Arial,sans-serif;color:#242724;max-width:820px;margin:48px auto;padding:0 32px;line-height:1.55}header{display:flex;justify-content:space-between;border-bottom:2px solid #242724;padding-bottom:24px}.brand{font-size:22px;font-weight:700}.badge{background:#edf4ea;color:#4e774b;padding:8px 12px;border-radius:999px;font-size:12px;font-weight:700}h1{font-size:34px;margin:48px 0 8px}.muted{color:#737870}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:32px 0}.card{border:1px solid #dfe3dc;border-radius:12px;padding:18px}.label{font-size:11px;color:#737870;text-transform:uppercase;letter-spacing:.08em}.value{font-size:18px;font-weight:700;margin-top:6px}.total{background:#242724;color:white;border-radius:14px;padding:24px;margin:28px 0}footer{border-top:1px solid #dfe3dc;margin-top:48px;padding-top:20px;font-size:12px;color:#737870}</style></head><body><header><div class="brand">OneMarketplace.io</div><div class="badge">Verified agency statement</div></header><h1>Official Agency Earnings Statement</h1><p class="muted">This document confirms marketplace earnings received by the agency named below.</p><div class="grid"><div class="card"><div class="label">Agency</div><div class="value">Northstar Digital</div></div><div class="card"><div class="label">Agency ID</div><div class="value">OMP-AG-1842</div></div><div class="card"><div class="label">Statement period</div><div class="value">${period}</div></div><div class="card"><div class="label">Account owner</div><div class="value">Shahriar Sajeeb</div></div></div><div class="total"><div class="label" style="color:#bfc7bc">Gross agency earnings</div><div style="font-size:32px;font-weight:700;margin-top:8px">$47,500.00</div></div><p>These earnings were generated through client contracts completed or actively delivered by Northstar Digital through OneMarketplace.io.</p><footer>Statement reference: ${statementId}<br>Verify this statement by contacting verification@onemarketplace.io.</footer></body></html>`;
+    const content = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Agency Earnings Statement</title><style>body{font-family:Arial,sans-serif;color:#242724;max-width:820px;margin:48px auto;padding:0 32px;line-height:1.55}header{display:flex;justify-content:space-between;border-bottom:2px solid #242724;padding-bottom:24px}.brand{font-size:22px;font-weight:700}.badge{background:#edf4ea;color:#4e774b;padding:8px 12px;border-radius:999px;font-size:12px;font-weight:700}h1{font-size:34px;margin:48px 0 8px}.muted{color:#737870}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:32px 0}.card{border:1px solid #dfe3dc;border-radius:12px;padding:18px}.label{font-size:11px;color:#737870;text-transform:uppercase;letter-spacing:.08em}.value{font-size:18px;font-weight:700;margin-top:6px}.total{background:#242724;color:white;border-radius:14px;padding:24px;margin:28px 0}footer{border-top:1px solid #dfe3dc;margin-top:48px;padding-top:20px;font-size:12px;color:#737870}</style></head><body><header><div class="brand">ZialemMarketplace.io</div><div class="badge">Verified agency statement</div></header><h1>Official Agency Earnings Statement</h1><p class="muted">This document confirms marketplace earnings received by the agency named below.</p><div class="grid"><div class="card"><div class="label">Agency</div><div class="value">Northstar Digital</div></div><div class="card"><div class="label">Agency ID</div><div class="value">OMP-AG-1842</div></div><div class="card"><div class="label">Statement period</div><div class="value">${period}</div></div><div class="card"><div class="label">Account owner</div><div class="value">Shahriar Sajeeb</div></div></div><div class="total"><div class="label" style="color:#bfc7bc">Gross agency earnings</div><div style="font-size:32px;font-weight:700;margin-top:8px">$47,500.00</div></div><p>These earnings were generated through client contracts completed or actively delivered by Northstar Digital through ZialemMarketplace.io.</p><footer>Statement reference: ${statementId}<br>Verify this statement by contacting verification@onemarketplace.io.</footer></body></html>`;
     const blob = new Blob([content], { type: "text/html;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
@@ -125,7 +125,12 @@ export function FinancesDashboard({
                 />
               </section>
               <section className="overflow-hidden rounded-2xl border border-black/8 bg-white">
-                <PanelHeader title="Recent agency earnings" description="Milestone payments received by Northstar Digital" action="View all" onAction={() => openSection("earnings")} />
+                <PanelHeader
+                  title="Recent agency earnings"
+                  description="Milestone payments received by Northstar Digital"
+                  action="View all"
+                  onAction={() => openSection("earnings")}
+                />
                 <EarningsRows items={agencyEarnings.slice(0, 3)} />
               </section>
               <section className="rounded-2xl border border-black/8 bg-white p-5 sm:p-6">
@@ -414,9 +419,7 @@ function FinanceCard({
   return (
     <article
       className={`rounded-2xl p-5 ${
-        dark
-          ? "bg-[#252724] text-white"
-          : "border border-black/8 bg-white"
+        dark ? "bg-[#252724] text-white" : "border border-black/8 bg-white"
       }`}
     >
       <p className={`text-xs ${dark ? "text-white/60" : "text-[#7b8078]"}`}>
@@ -424,9 +427,7 @@ function FinanceCard({
       </p>
       <p className="mt-5 text-3xl font-semibold tracking-[-0.045em]">{value}</p>
       <p
-        className={`mt-1 text-xs ${
-          dark ? "text-white/55" : "text-[#7b8078]"
-        }`}
+        className={`mt-1 text-xs ${dark ? "text-white/55" : "text-[#7b8078]"}`}
       >
         {detail}
       </p>
@@ -475,11 +476,7 @@ function PanelHeader({
   );
 }
 
-function EarningsRows({
-  items,
-}: {
-  items: typeof agencyEarnings;
-}) {
+function EarningsRows({ items }: { items: typeof agencyEarnings }) {
   return (
     <div>
       {items.map((item, index) => (

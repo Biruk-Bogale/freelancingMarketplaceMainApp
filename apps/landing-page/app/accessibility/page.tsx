@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { LegalPage, type LegalSection } from "../_components/legal-page";
 
 export const metadata: Metadata = {
-  title: "Accessibility | OneMarketplace.io",
+  title: "Accessibility | ZialemMarketplace.io",
   description:
-    "Learn about OneMarketplace.io's commitment to an accessible marketplace.",
+    "Learn about ZialemMarketplace.io's commitment to an accessible marketplace.",
 };
 
 const sections: LegalSection[] = [
@@ -13,7 +13,7 @@ const sections: LegalSection[] = [
     title: "Our commitment",
     content: (
       <p>
-        OneMarketplace.io is committed to making its marketplace usable by as
+        ZialemMarketplace.io is committed to making its marketplace usable by as
         many people as possible, including people with disabilities. We treat
         accessibility as an ongoing part of product design, engineering,
         content, and support.
@@ -98,7 +98,7 @@ export default function AccessibilityPage() {
     <LegalPage
       eyebrow="Accessibility"
       title="A marketplace designed to include everyone."
-      introduction="We are building OneMarketplace.io so clients, talent, and agencies can discover opportunities and work together with fewer barriers."
+      introduction="We are building ZialemMarketplace.io so clients, talent, and agencies can discover opportunities and work together with fewer barriers."
       updated="July 25, 2026"
       sections={sections}
     />

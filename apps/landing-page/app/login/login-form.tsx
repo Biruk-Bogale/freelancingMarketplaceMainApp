@@ -14,7 +14,9 @@ export function LoginForm() {
   }
 
   function handleSocialLogin(provider: "Google" | "GitHub") {
-    setStatus(`${provider} login is ready to activate when Clerk is connected.`);
+    setStatus(
+      `${provider} login is ready to activate when Clerk is connected.`,
+    );
   }
 
   return (
@@ -26,7 +28,7 @@ export function LoginForm() {
         <h1
           className={`${styles.formTitle} mt-4 whitespace-nowrap text-[#171916] text-[clamp(1.65rem,5vw,2.25rem)]!`}
         >
-          Log in to OneMarketplace
+          Log in to ZialemMarketplace
         </h1>
         <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-[#72766f]">
           Continue to your projects, conversations, and opportunities.
@@ -155,7 +157,7 @@ export function LoginForm() {
       </form>
 
       <p className="mt-7 text-center text-sm text-[#555952]">
-        New to OneMarketplace?{" "}
+        New to ZialemMarketplace?{" "}
         <Link
           href="/signup"
           className="font-semibold text-[#397236] hover:underline!"

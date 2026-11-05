@@ -3,7 +3,7 @@ import { ClientShell } from "../_components/dashboard/client-shell";
 import { ClientNotifications } from "./client-notifications";
 
 export const metadata: Metadata = {
-  title: "Notifications | OneMarketplace.io",
+  title: "Notifications | ZialemMarketplace.io",
   description:
     "Review client updates about proposals, contracts, messages, and payments.",
 };

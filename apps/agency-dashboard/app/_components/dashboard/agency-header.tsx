@@ -17,7 +17,7 @@ export function AgencyHeader() {
         <Link href="/" className="flex shrink-0 items-center gap-2.5">
           <BrandMark />
           <span className="hidden text-lg font-semibold tracking-tight sm:block">
-            OneMarketplace.io
+            ZialemMarketplace.io
           </span>
         </Link>
 

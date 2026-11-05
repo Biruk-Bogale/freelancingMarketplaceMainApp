@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { LegalPage, type LegalSection } from "../_components/legal-page";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | OneMarketplace.io",
+  title: "Privacy Policy | ZialemMarketplace.io",
   description:
-    "Learn how OneMarketplace.io collects, uses, and protects your information.",
+    "Learn how ZialemMarketplace.io collects, uses, and protects your information.",
 };
 
 const sections: LegalSection[] = [
@@ -43,10 +43,10 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>
-          We use information to provide and improve OneMarketplace.io, connect
-          clients with talent and agencies, personalize search results, process
-          account requests, prevent misuse, and communicate important service
-          updates.
+          We use information to provide and improve ZialemMarketplace.io,
+          connect clients with talent and agencies, personalize search results,
+          process account requests, prevent misuse, and communicate important
+          service updates.
         </p>
         <p>
           We may also use aggregated or de-identified information to understand
@@ -82,8 +82,8 @@ const sections: LegalSection[] = [
         <p>
           We retain information for as long as needed to provide the service,
           satisfy legal obligations, resolve disputes, and enforce agreements.
-          Retention periods vary according to the type of information and why
-          it was collected.
+          Retention periods vary according to the type of information and why it
+          was collected.
         </p>
         <p>
           We use reasonable administrative, technical, and organizational
@@ -119,7 +119,7 @@ const sections: LegalSection[] = [
     title: "International data",
     content: (
       <p>
-        OneMarketplace.io is designed for a global community. Information may
+        ZialemMarketplace.io is designed for a global community. Information may
         be processed in countries other than your own. Where required, we use
         appropriate safeguards for international transfers.
       </p>
@@ -152,7 +152,7 @@ export default function PrivacyPage() {
     <LegalPage
       eyebrow="Your information"
       title="Privacy should feel straightforward."
-      introduction="This policy explains what information OneMarketplace.io collects, why we use it, when it may be shared, and the choices available to you."
+      introduction="This policy explains what information ZialemMarketplace.io collects, why we use it, when it may be shared, and the choices available to you."
       updated="July 25, 2026"
       sections={sections}
     />

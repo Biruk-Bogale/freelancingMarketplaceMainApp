@@ -36,8 +36,7 @@ export function Header() {
     return () => window.removeEventListener("hashchange", updateActiveHash);
   }, [pathname]);
 
-  const isHowItWorksActive =
-    pathname === "/" && activeHash === "#how-it-works";
+  const isHowItWorksActive = pathname === "/" && activeHash === "#how-it-works";
 
   return (
     <header
@@ -49,11 +48,11 @@ export function Header() {
         <Link
           href="/#"
           className="flex items-center gap-2.5"
-          aria-label="OneMarketplace.io home"
+          aria-label="ZialemMarketplace.io home"
         >
           <BrandMark />
           <span className="text-xl font-semibold tracking-tight">
-            OneMarketplace.io
+            ZialemMarketplace.io
           </span>
         </Link>
 

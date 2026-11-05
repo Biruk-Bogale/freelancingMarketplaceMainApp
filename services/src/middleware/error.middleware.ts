@@ -1,11 +1,11 @@
-import { ErrorRequestHandler, response } from "express";
+import { ErrorRequestHandler } from "express";
 import { ApiError } from "../utils/api-error.js";
 import { ApiResponse } from "../types/common.types.js";
 
 export const errorHandler: ErrorRequestHandler = (
   error: unknown,
   _request,
-  _response,
+  response,
   _next,
 ) => {
   const statusCode = error instanceof ApiError ? error.statusCode : 500;

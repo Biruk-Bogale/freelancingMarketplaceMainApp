@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Agency Dashboard | OneMarketplace.io",
-  description: "Manage your OneMarketplace.io agency team and client work.",
+  title: "Agency Dashboard | ZialemMarketplace.io",
+  description: "Manage your ZialemMarketplace.io agency team and client work.",
 };
 
 export default function RootLayout({

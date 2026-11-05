@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { LegalPage, type LegalSection } from "../_components/legal-page";
 
 export const metadata: Metadata = {
-  title: "Terms of Service | OneMarketplace.io",
-  description: "The terms governing your use of OneMarketplace.io.",
+  title: "Terms of Service | ZialemMarketplace.io",
+  description: "The terms governing your use of ZialemMarketplace.io.",
 };
 
 const sections: LegalSection[] = [
@@ -12,7 +12,7 @@ const sections: LegalSection[] = [
     title: "Your agreement with us",
     content: (
       <p>
-        By accessing or using OneMarketplace.io, you agree to these Terms. If
+        By accessing or using ZialemMarketplace.io, you agree to these Terms. If
         you use the service on behalf of an organization, you confirm that you
         have authority to bind that organization. If you do not agree, do not
         use the service.
@@ -26,8 +26,8 @@ const sections: LegalSection[] = [
       <>
         <p>
           You must be legally able to enter into contracts and provide accurate,
-          current information. You are responsible for your account activity
-          and for keeping your credentials confidential.
+          current information. You are responsible for your account activity and
+          for keeping your credentials confidential.
         </p>
         <p>
           You may not impersonate another person, create misleading profiles,
@@ -43,7 +43,7 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>
-          OneMarketplace.io helps clients, independent professionals, and
+          ZialemMarketplace.io helps clients, independent professionals, and
           agencies discover and communicate with one another. Unless explicitly
           stated otherwise, users contract directly with each other and remain
           responsible for evaluating opportunities, agreeing on scope, and
@@ -64,10 +64,14 @@ const sections: LegalSection[] = [
         <p>You agree not to:</p>
         <ul>
           <li>break the law or infringe another person’s rights;</li>
-          <li>post fraudulent, deceptive, discriminatory, or harmful content;</li>
+          <li>
+            post fraudulent, deceptive, discriminatory, or harmful content;
+          </li>
           <li>scrape, overload, disrupt, or bypass platform security;</li>
           <li>introduce malware or attempt unauthorized access;</li>
-          <li>manipulate ratings, reviews, search results, or account activity.</li>
+          <li>
+            manipulate ratings, reviews, search results, or account activity.
+          </li>
         </ul>
       </>
     ),
@@ -114,9 +118,9 @@ const sections: LegalSection[] = [
           non-infringement.
         </p>
         <p>
-          To the extent permitted by law, OneMarketplace.io will not be liable
-          for indirect, incidental, special, consequential, or punitive damages,
-          or for lost profits, data, opportunities, or goodwill.
+          To the extent permitted by law, ZialemMarketplace.io will not be
+          liable for indirect, incidental, special, consequential, or punitive
+          damages, or for lost profits, data, opportunities, or goodwill.
         </p>
       </>
     ),
@@ -133,10 +137,7 @@ const sections: LegalSection[] = [
         </p>
         <p>
           Questions can be sent to{" "}
-          <a href="mailto:legal@onemarketplace.io">
-            legal@onemarketplace.io
-          </a>
-          .
+          <a href="mailto:legal@onemarketplace.io">legal@onemarketplace.io</a>.
         </p>
       </>
     ),
@@ -148,7 +149,7 @@ export default function TermsPage() {
     <LegalPage
       eyebrow="Terms of service"
       title="Clear expectations make better work possible."
-      introduction="These Terms explain the rules for using OneMarketplace.io and the responsibilities shared by clients, talent, agencies, and our platform."
+      introduction="These Terms explain the rules for using ZialemMarketplace.io and the responsibilities shared by clients, talent, agencies, and our platform."
       updated="July 25, 2026"
       sections={sections}
     />

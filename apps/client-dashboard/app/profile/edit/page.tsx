@@ -3,7 +3,7 @@ import { ClientHeader } from "../../_components/dashboard/client-header";
 import { ClientProfile } from "../../_components/profile/client-profile";
 
 export const metadata: Metadata = {
-  title: "Set Up Client Profile | OneMarketplace.io",
+  title: "Set Up Client Profile | ZialemMarketplace.io",
   description:
     "Set up the client and company information shown across jobs, proposals, and contracts.",
 };

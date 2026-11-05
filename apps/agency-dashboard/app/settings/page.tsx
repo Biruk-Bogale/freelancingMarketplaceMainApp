@@ -7,7 +7,7 @@ import {
 import { AgencySettingsDashboard } from "./settings-dashboard";
 
 export const metadata: Metadata = {
-  title: "Agency Settings | OneMarketplace.io",
+  title: "Agency Settings | ZialemMarketplace.io",
   description:
     "Manage your agency profile, members, security, and notification preferences.",
 };

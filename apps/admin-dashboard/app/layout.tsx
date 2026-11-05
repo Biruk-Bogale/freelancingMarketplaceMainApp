@@ -9,8 +9,8 @@ const dmSans = DM_Sans({
 
 export const metadata: Metadata = {
   title: {
-    default: "Admin Dashboard | OneMarketplace.io",
-    template: "%s | OneMarketplace.io Admin",
+    default: "Admin Dashboard | ZialemMarketplace.io",
+    template: "%s | ZialemMarketplace.io Admin",
   },
   description:
     "Monitor marketplace activity, users, contracts, payments, and trust operations.",

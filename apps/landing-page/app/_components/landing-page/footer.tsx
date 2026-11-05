@@ -12,7 +12,7 @@ export function Footer() {
             <Link href="/" className="flex items-center gap-2.5">
               <BrandMark />
               <span className="text-xl font-semibold tracking-tight">
-                OneMarketplace.io
+                ZialemMarketplace.io
               </span>
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-6 text-[#747870]">
@@ -45,7 +45,7 @@ export function Footer() {
                 Find work
               </Link>
               <Link href="/signup?role=freelancer" className={footerLinkClass}>
-                Join OneMarketplace.io
+                Join ZialemMarketplace.io
               </Link>
               <Link href="/#how-it-works" className={footerLinkClass}>
                 Resources

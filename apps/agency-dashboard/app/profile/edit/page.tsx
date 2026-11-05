@@ -5,7 +5,7 @@ import { AgencyHeader } from "../../_components/dashboard/agency-header";
 import { ProfilePanel } from "../../_components/settings/settings-panels";
 
 export const metadata: Metadata = {
-  title: "Set Up Agency Profile | OneMarketplace.io",
+  title: "Set Up Agency Profile | ZialemMarketplace.io",
   description:
     "Set up your agency identity, positioning, specialties, and portfolio.",
 };

@@ -31,7 +31,7 @@ export function EarningsStatementModal({
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>OneMarketplace.io Earnings Statement</title>
+  <title>ZialemMarketplace.io Earnings Statement</title>
   <style>
     body{font-family:Arial,sans-serif;color:#242724;max-width:820px;margin:48px auto;padding:0 32px;line-height:1.55}
     header{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #242724;padding-bottom:24px}
@@ -43,7 +43,7 @@ export function EarningsStatementModal({
   </style>
 </head>
 <body>
-  <header><div class="brand">OneMarketplace.io</div><div class="badge">Verified statement</div></header>
+  <header><div class="brand">ZialemMarketplace.io</div><div class="badge">Verified statement</div></header>
   <h1>Official Earnings Statement</h1>
   <p class="muted">This document confirms marketplace earnings received by the freelancer named below.</p>
   <div class="grid">
@@ -53,7 +53,7 @@ export function EarningsStatementModal({
     <div class="card"><div class="label">Issued</div><div class="value">${issued}</div></div>
   </div>
   <div class="total"><div class="label" style="color:#bfc7bc">Gross marketplace earnings</div><div style="font-size:32px;font-weight:700;margin-top:8px">${periodTotals[period]}</div></div>
-  <p>These earnings were generated through verified client contracts completed or actively delivered through OneMarketplace.io. This statement may be used as supporting evidence of professional freelance activity and income.</p>
+  <p>These earnings were generated through verified client contracts completed or actively delivered through ZialemMarketplace.io. This statement may be used as supporting evidence of professional freelance activity and income.</p>
   <footer>Statement reference: ${statementId}<br>Verify this statement by contacting verification@onemarketplace.io and providing the reference above.</footer>
 </body>
 </html>`;
@@ -61,7 +61,7 @@ export function EarningsStatementModal({
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = `OneMarketplace-Earnings-Statement-${period.replaceAll(" ", "-")}.html`;
+    anchor.download = `ZialemMarketplace-Earnings-Statement-${period.replaceAll(" ", "-")}.html`;
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
@@ -134,13 +134,19 @@ export function EarningsStatementModal({
             </div>
             <div className="text-right">
               <p className="text-[10px] text-[#7b8078]">Gross earnings</p>
-              <p className="mt-1 text-lg font-semibold">{periodTotals[period]}</p>
+              <p className="mt-1 text-lg font-semibold">
+                {periodTotals[period]}
+              </p>
             </div>
           </div>
         </div>
 
         <p className="mt-4 flex gap-2 text-[11px] leading-5 text-[#858a82]">
-          <Icon icon="solar:info-circle-linear" width="16" className="mt-0.5 shrink-0" />
+          <Icon
+            icon="solar:info-circle-linear"
+            width="16"
+            className="mt-0.5 shrink-0"
+          />
           The statement includes your verified name, account reference, issue
           date, selected period, and gross earnings.
         </p>

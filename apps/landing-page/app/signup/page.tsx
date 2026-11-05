@@ -106,11 +106,11 @@ export default async function SignUpPage({ searchParams }: SignUpPageProps) {
           <Link
             href="/"
             className="inline-flex items-center gap-2.5"
-            aria-label="OneMarketplace home"
+            aria-label="ZialemMarketplace home"
           >
             <BrandMark />
             <span className="text-xl font-semibold tracking-tight">
-              OneMarketplace
+              ZialemMarketplace
             </span>
           </Link>
         </header>
@@ -133,11 +133,11 @@ export default async function SignUpPage({ searchParams }: SignUpPageProps) {
         <Link
           href="/"
           className="inline-flex items-center gap-2.5"
-          aria-label="OneMarketplace.io home"
+          aria-label="ZialemMarketplace.io home"
         >
           <BrandMark />
           <span className="text-xl font-semibold tracking-tight">
-            OneMarketplace.io
+            ZialemMarketplace.io
           </span>
         </Link>
       </header>
@@ -145,7 +145,7 @@ export default async function SignUpPage({ searchParams }: SignUpPageProps) {
       <main className="relative z-10 flex flex-1 items-center justify-center px-5 py-10 sm:px-8">
         <div className="w-full max-w-5xl text-center">
           <h1 className={`${styles.title} text-[#171916]`}>
-            Welcome to OneMarketplace
+            Welcome to ZialemMarketplace
           </h1>
           <p className="mt-7 text-base font-semibold text-[#666963] sm:text-lg">
             Which describes you best?
