@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { SubmitEvent, useState } from "react";
+import { SubmitEvent, useEffect, useState } from "react";
 import { countries } from "./countries";
 import styles from "./signup.module.css";
-import { useSignUp } from "@clerk/nextjs";
+import { useAuth, useSignUp, useUser } from "@clerk/nextjs";
 
 interface SignupFormProps {
   role: "client" | "freelancer";
@@ -12,15 +12,38 @@ interface SignupFormProps {
 
 export function SignupForm({ role }: SignupFormProps) {
   const { signUp, fetchStatus } = useSignUp();
+  const { getToken } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [status, setStatus] = useState("");
   const [isError, setIsError] = useState(false);
   const [verificationCode, setVerificationCode] = useState("");
   const [pendingEmail, setPendingEmail] = useState("");
   const [isVerifying, setIsVerifying] = useState(false);
+  const { user } = useUser();
 
   const isClient = role === "client";
   const isLoading = fetchStatus === "fetching";
+
+  function goToBackendSync(sessionRole: unknown, token: string | null) {
+    if (typeof sessionRole !== "string") {
+      window.location.assign("/error?reason=account_not_registered");
+      return;
+    }
+    if (!token) {
+      window.location.assign("/error?reason=invalid_or_expired_token");
+      return;
+    }
+    window.location.assign(
+      `/api/sign-up?token=${encodeURIComponent(token)}&role=${encodeURIComponent(sessionRole)}`,
+    );
+  }
+
+  useEffect(() => {
+    if (!user) return;
+    void (async () => {
+      goToBackendSync(user.unsafeMetadata.role, await getToken());
+    })();
+  }, [getToken, user]);
 
   function getErrorMessage(error: unknown) {
     if (error instanceof Error) {
@@ -68,6 +91,7 @@ export function SignupForm({ role }: SignupFormProps) {
     if (!signUp) {
       setIsError(true);
       setStatus("Authentication is still loading. Please try again.");
+      return;
     }
 
     const formData = new FormData(event?.currentTarget);
