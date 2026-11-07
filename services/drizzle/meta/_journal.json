@@ -15,6 +15,13 @@
       "when": 1793863747811,
       "tag": "0001_ambitious_the_spike",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794054106459,
+      "tag": "0002_smooth_maelstrom",
+      "breakpoints": true
     }
   ]
 }
