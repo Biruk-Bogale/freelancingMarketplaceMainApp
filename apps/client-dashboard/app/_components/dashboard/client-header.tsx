@@ -8,6 +8,7 @@ import { BrandMark } from "../brand-mark";
 import { clientConversations } from "../data/client-data";
 import { MarketplaceSearchModal } from "../discovery/marketplace-search-modal";
 import { clientHeaderNavigation } from "./navigation";
+import { useClerk } from "@clerk/nextjs";
 
 const notifications = [
   {
@@ -188,7 +189,9 @@ function Notifications() {
 
 function AccountMenu() {
   const [open, setOpen] = useState(false);
+  const { signOut } = useClerk();
   const ref = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     if (!open) return;
     const close = (event: MouseEvent) => {
@@ -197,6 +200,10 @@ function AccountMenu() {
     document.addEventListener("mousedown", close);
     return () => document.removeEventListener("mousedown", close);
   }, [open]);
+
+  const logOutHandler = async () => {
+    await signOut();
+  };
 
   return (
     <div ref={ref} className="relative">
@@ -289,7 +296,7 @@ function AccountMenu() {
             </button>
             <button
               type="button"
-              onClick={() => window.location.assign("/login")}
+              onClick={() => logOutHandler()}
               className="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-3 text-xs font-semibold text-[#8b5656] hover:bg-[#f8eeee]"
             >
               <Icon icon="solar:logout-2-linear" width="18" /> Log out
