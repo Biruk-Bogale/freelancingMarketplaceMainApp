@@ -9,10 +9,18 @@ import {
   updateJobPost,
 } from "./jobs.service.js";
 
-const requireClient = (request: Parameters<RequestHandler>[0]) => {
+const requireClient = async (request: Parameters<RequestHandler>[0]) => {
   const auth = request.auth!;
 
   if (auth.role !== "client") {
+    await request.logger.warn({
+      message: "Authorization denied",
+      eventName: "security.authorization.rejected",
+      attributes: {
+        "user.id": auth.userId,
+        "security.permission": "client",
+      },
+    });
     throw new ApiError(403, "A client account is required.");
   }
 
@@ -132,12 +140,16 @@ const buildJobData = (body: Record<string, any>) => {
 
 export const createClientJobPost: RequestHandler = asyncHandler(
   async (request, response) => {
-    const auth = requireClient(request);
+    const auth = await requireClient(request);
     const data = buildJobData(request.body as Record<string, any>);
-    const job = await createJobPost(auth.userId, {
-      ...data,
-      published_at: data.status === "PUBLISHED" ? new Date() : null,
-    });
+    const job = await createJobPost(
+      auth.userId,
+      {
+        ...data,
+        published_at: data.status === "PUBLISHED" ? new Date() : null,
+      },
+      request.logger,
+    );
 
     response
       .status(201)
@@ -147,7 +159,7 @@ export const createClientJobPost: RequestHandler = asyncHandler(
 
 export const getClientJobPosts: RequestHandler = asyncHandler(
   async (request, response) => {
-    const auth = requireClient(request);
+    const auth = await requireClient(request);
     const jobId =
       typeof request.params.jobId === "string"
         ? request.params.jobId
@@ -163,12 +175,13 @@ export const getClientJobPosts: RequestHandler = asyncHandler(
 
 export const editClientJobPost: RequestHandler = asyncHandler(
   async (request, response) => {
-    const auth = requireClient(request);
+    const auth = await requireClient(request);
     const data = buildJobData(request.body as Record<string, unknown>);
     const job = await updateJobPost(
       auth.userId,
       requireText(request.params.jobId, "Job post id"),
       data,
+      request.logger,
     );
 
     response
@@ -179,7 +192,7 @@ export const editClientJobPost: RequestHandler = asyncHandler(
 
 export const removeClientJobPost: RequestHandler = asyncHandler(
   async (request, response) => {
-    const auth = requireClient(request);
+    const auth = await requireClient(request);
     const job = await deleteJobPost(
       auth.userId,
       requireText(request.params.jobId, "Job post id"),

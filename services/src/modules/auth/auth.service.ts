@@ -1,4 +1,5 @@
 import { createClerkClient } from "@clerk/backend";
+import type { createLogger } from "@oneminutelogs/express";
 import { env } from "../../config/env.js";
 import { ApiError } from "../../utils/api-error.js";
 import { db } from "../../database/client.js";
@@ -20,7 +21,10 @@ export interface SignupInput {
 const toDatabaseRole = (role: SignupInput["role"]): "CLIENT" | "FREELANCER" =>
   role === "client" ? "CLIENT" : "FREELANCER";
 
-export const receiveSignup = async (input: SignupInput): Promise<void> => {
+export const receiveSignup = async (
+  input: SignupInput,
+  logger: ReturnType<typeof createLogger>,
+): Promise<void> => {
   if (input.accountExists) {
     return;
   }
@@ -38,8 +42,9 @@ export const receiveSignup = async (input: SignupInput): Promise<void> => {
 
   const now = new Date();
 
+  let accountCreated = false;
   try {
-    await db
+    const [createdAccount] = await db
       .insert(accounts)
       .values({
         auth_id: input.userId,
@@ -52,9 +57,22 @@ export const receiveSignup = async (input: SignupInput): Promise<void> => {
       })
       .onConflictDoNothing({
         target: accounts.auth_id,
-      });
+      })
+      .returning({ id: accounts.id });
+    accountCreated = Boolean(createdAccount);
   } catch (error) {
     console.log(error, "db insert error");
+  }
+
+  if (accountCreated) {
+    await logger.info({
+      message: "User signed up",
+      eventName: "auth.signup.succeeded",
+      attributes: {
+        "user.id": input.userId,
+        "auth.method": "clerk",
+      },
+    });
   }
 
   await redis.setEx(

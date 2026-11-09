@@ -1,4 +1,5 @@
 import { and, desc, eq, ne } from "drizzle-orm";
+import type { createLogger } from "@oneminutelogs/express";
 import { db } from "../../database/client.js";
 import { job_posts } from "../../database/schema.js";
 import { ApiError } from "../../utils/api-error.js";
@@ -10,10 +11,15 @@ import { imageKit } from "../../config/imageKit.js";
 
 type JobData = Omit<typeof job_posts.$inferInsert, "client_id">;
 
-export const createJobPost = async (userId: string, data: JobData) => {
+export const createJobPost = async (
+  userId: string,
+  data: JobData,
+  logger: ReturnType<typeof createLogger>,
+) => {
   const { documents: attachments, uploadedIds } = await uploadDocuments(
     userId,
     data.attachments ?? [],
+    logger,
   );
 
   try {
@@ -50,6 +56,7 @@ export const updateJobPost = async (
   userId: string,
   jobId: string,
   data: Partial<typeof job_posts.$inferInsert>,
+  logger: ReturnType<typeof createLogger>,
 ) => {
   const [existingJob] = await db
     .select()
@@ -68,6 +75,7 @@ export const updateJobPost = async (
   const { documents: attachments, uploadedIds } = await uploadDocuments(
     userId,
     data.attachments ?? [],
+    logger,
   );
 
   let job;

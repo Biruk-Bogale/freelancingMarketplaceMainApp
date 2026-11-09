@@ -1,4 +1,5 @@
 import { and, eq } from "drizzle-orm";
+import type { createLogger } from "@oneminutelogs/express";
 import {
   accounts,
   freelancer_metadata,
@@ -56,6 +57,7 @@ export const getFreelancerProfile = async (
 const uploadPortfolioImages = async (
   userId: string,
   portfolios: PortfolioData[],
+  logger: ReturnType<typeof createLogger>,
 ) => {
   if (!env.imageKitPrivateKey) {
     throw new ApiError(503, "Portfolio image uploads are not configured.");
@@ -71,17 +73,53 @@ const uploadPortfolioImages = async (
         continue;
       }
 
-      const upload = await imageKit.files.upload({
-        file: portfolio.cover_image.url,
-        fileName: `portfolio-${randomUUID()}`,
-        folder: `/onemarketplace/freelancer-portfolios/${userId}`,
-      });
+      let upload;
+      try {
+        upload = await imageKit.files.upload({
+          file: portfolio.cover_image.url,
+          fileName: `portfolio-${randomUUID()}`,
+          folder: `/onemarketplace/freelancer-portfolios/${userId}`,
+        });
+      } catch (error) {
+        await logger.error({
+          message: "Object store failed",
+          eventName: "storage.failed",
+          attributes: {
+            "storage.bucket": "imagekit",
+            "error.type": error instanceof Error ? error.name : "unknown",
+            "user.id": userId,
+          },
+        });
+        throw error;
+      }
 
       if (!upload.fileId || !upload.url) {
-        throw new ApiError(502, "Portfolio image upload failed.");
+        const error = new ApiError(502, "Portfolio image upload failed.");
+        await logger.error({
+          message: "Object store failed",
+          eventName: "storage.failed",
+          attributes: {
+            "storage.bucket": "imagekit",
+            "error.type": error.name,
+            "user.id": userId,
+          },
+        });
+        throw error;
       }
 
       uploadedFileIds.push(upload.fileId);
+      await logger.info({
+        message: "Upload completed",
+        eventName: "upload.succeeded",
+        attributes: {
+          "file.id": upload.fileId,
+          "file.content_type": portfolio.cover_image.url
+            .slice("data:".length)
+            .split(";")[0]!,
+          "user.id": userId,
+        },
+      });
+
       uploadedPortfolios.push({
         ...portfolio,
         cover_image: { imageId: upload.fileId, url: upload.url },
@@ -99,6 +137,7 @@ const uploadPortfolioImages = async (
 export const saveFreelancerProfile = async (
   input: SaveFreelancerProfileInput,
   isOnboarded: Boolean | undefined,
+  logger: ReturnType<typeof createLogger>,
 ): Promise<FreelancerProfileData> => {
   const existingImages = await db
     .select({ cover_image: freelancer_portfolios.cover_image })
@@ -112,6 +151,7 @@ export const saveFreelancerProfile = async (
   const { uploadedPortfolios, uploadedFileIds } = await uploadPortfolioImages(
     input.userId,
     input.portfolios,
+    logger,
   );
 
   let profile: FreelancerProfileData;

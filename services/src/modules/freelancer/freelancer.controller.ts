@@ -9,9 +9,19 @@ import {
   saveFreelancerProfile,
 } from "./freelancer.service.js";
 
-export const requireFreelancer = (request: Parameters<RequestHandler>[0]) => {
+export const requireFreelancer = async (
+  request: Parameters<RequestHandler>[0],
+) => {
   if (!request.auth) throw new ApiError(401, "Authentication is required.");
   if (request.auth.role !== "freelancer") {
+    await request.logger.warn({
+      message: "Authorization denied",
+      eventName: "security.authorization.rejected",
+      attributes: {
+        "user.id": request.auth.userId,
+        "security.permission": "freelancer",
+      },
+    });
     throw new ApiError(403, "A freelancer account is required.");
   }
   return request.auth;
@@ -19,7 +29,7 @@ export const requireFreelancer = (request: Parameters<RequestHandler>[0]) => {
 
 export const getLoggedInFreelancerProfile: RequestHandler = asyncHandler(
   async (request, response) => {
-    const auth = requireFreelancer(request);
+    const auth = await requireFreelancer(request);
     const profile = await getFreelancerProfile(auth.userId);
     const body: ApiResponse<FreelancerProfileData | null> = {
       success: true,
@@ -34,7 +44,7 @@ export const getLoggedInFreelancerProfile: RequestHandler = asyncHandler(
 
 export const upsertFreelanceProfile: RequestHandler = asyncHandler(
   async (request, response) => {
-    const auth = requireFreelancer(request);
+    const auth = await requireFreelancer(request);
     const metadata = request.body?.freelancer_metadata as
       | Record<string, any>
       | undefined;
@@ -153,6 +163,7 @@ export const upsertFreelanceProfile: RequestHandler = asyncHandler(
     const profile = await saveFreelancerProfile(
       input,
       request.auth?.isOnboarded,
+      request.logger,
     );
 
     const body: ApiResponse<FreelancerProfileData> = {

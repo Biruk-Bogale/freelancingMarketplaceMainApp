@@ -1,7 +1,9 @@
 import express from "express";
 import cors from "cors";
+import { withOneMinuteLogs } from "@oneminutelogs/express";
 import { ApiResponse } from "./types/common.types.js";
 import { API_PREFIX } from "./config/constants.js";
+import { env } from "./config/env.js";
 import { apiRouter } from "./routes/index.js";
 import { notFoundHandler } from "./middleware/not-found.middleware.js";
 import { errorHandler } from "./middleware/error.middleware.js";
@@ -9,6 +11,13 @@ import { errorHandler } from "./middleware/error.middleware.js";
 export const app = express();
 
 app.disable("x-powered-by");
+app.use(
+  withOneMinuteLogs({
+    apiKey: process.env.ONE_MINUTE_LOGS_API_KEY!,
+    projectName: "services",
+    environment: env.nodeEnv,
+  }),
+);
 app.use(express.json({ limit: "20mb" }));
 app.use(cors());
 app.use(express.urlencoded({ extended: true }));

@@ -37,7 +37,7 @@ export const signup: RequestHandler = asyncHandler(
 
     console.log(request.auth);
 
-    await receiveSignup(request.auth);
+    await receiveSignup(request.auth, request.logger);
 
     const body: ApiResponse<AuthStatusData> = {
       success: true,
