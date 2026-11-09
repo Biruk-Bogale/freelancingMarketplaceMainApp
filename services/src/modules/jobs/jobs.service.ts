@@ -31,3 +31,43 @@ export const getJobPosts = async (userId: string, jobId?: string) => {
     )
     .orderBy(desc(job_posts.created_at));
 };
+
+
+export const updateJobPost = async (
+  userId: string,
+  jobId: string,
+  data: Partial<typeof job_posts.$inferInsert>,
+) => {
+  const [existingJob] = await db
+    .select()
+    .from(job_posts)
+    .where(
+      and(
+        eq(job_posts.id, jobId),
+        eq(job_posts.client_id, userId),
+        ne(job_posts.status, "HIRED"),
+      ),
+    )
+    .limit(1);
+
+  if (!existingJob) throw new ApiError(404, "Editable job post not found.");
+
+  let job;
+
+  try {
+    [job] = await db
+      .update(job_posts)
+      .set({ ...data, updated_at: new Date() })
+      .where(
+        and(
+          eq(job_posts.id, jobId),
+          eq(job_posts.client_id, userId),
+          ne(job_posts.status, "HIRED"),
+        ),
+      )
+      .returning();
+  } catch (error) {
+    throw error;
+  }
+};
+
