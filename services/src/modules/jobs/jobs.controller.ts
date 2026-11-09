@@ -2,7 +2,7 @@ import { RequestHandler } from "express";
 import { ApiError } from "../../utils/api-error.js";
 import { randomUUID } from "crypto";
 import { asyncHandler } from "../../utils/async-handler.js";
-import { createJobPost } from "./jobs.service.js";
+import { createJobPost, getJobPosts } from "./jobs.service.js";
 
 const requireClient = (request: Parameters<RequestHandler>[0]) => {
   const auth = request.auth!;
@@ -137,5 +137,21 @@ export const createClientJobPost: RequestHandler = asyncHandler(
     response
       .status(201)
       .json({ success: true, message: "Job post created.", data: job });
+  },
+);
+
+export const getClientJobPosts: RequestHandler = asyncHandler(
+  async (request, response) => {
+    const auth = requireClient(request);
+    const jobId =
+      typeof request.params.jobId === "string"
+        ? request.params.jobId
+        : undefined;
+    const jobs = await getJobPosts(auth.userId, jobId);
+    response.status(200).json({
+      success: true,
+      message: "Job posts retrived.",
+      data: jobId ? (jobs[0] ?? null) : jobs,
+    });
   },
 );
