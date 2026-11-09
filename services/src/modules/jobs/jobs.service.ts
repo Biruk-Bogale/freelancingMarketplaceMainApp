@@ -32,7 +32,6 @@ export const getJobPosts = async (userId: string, jobId?: string) => {
     .orderBy(desc(job_posts.created_at));
 };
 
-
 export const updateJobPost = async (
   userId: string,
   jobId: string,
@@ -71,3 +70,19 @@ export const updateJobPost = async (
   }
 };
 
+export const deleteJobPost = async (userId: string, jobId: string) => {
+  const [job] = await db
+    .delete(job_posts)
+    .where(
+      and(
+        eq(job_posts.id, jobId),
+        eq(job_posts.client_id, userId),
+        ne(job_posts.status, "HIRED"),
+      ),
+    )
+    .returning();
+
+  if (!job) throw new ApiError(404, "Deleteable job post not found.");
+
+  return job;
+};
