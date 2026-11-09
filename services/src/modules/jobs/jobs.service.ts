@@ -2,20 +2,34 @@ import { and, desc, eq, ne } from "drizzle-orm";
 import { db } from "../../database/client.js";
 import { job_posts } from "../../database/schema.js";
 import { ApiError } from "../../utils/api-error.js";
+import {
+  deleteDocuments,
+  uploadDocuments,
+} from "../../utils/upload-documents.js";
+import { imageKit } from "../../config/imageKit.js";
 
 type JobData = Omit<typeof job_posts.$inferInsert, "client_id">;
 
 export const createJobPost = async (userId: string, data: JobData) => {
+  const { documents: attachments, uploadedIds } = await uploadDocuments(
+    userId,
+    data.attachments ?? [],
+  );
+
   try {
     const [job] = await db
       .insert(job_posts)
       .values({
         ...data,
+        attachments,
         client_id: userId,
       })
       .returning();
     return job;
   } catch (error) {
+    await Promise.allSettled(
+      uploadedIds.map((fileId) => imageKit.files.delete(fileId)),
+    );
     throw error;
   }
 };
@@ -51,6 +65,11 @@ export const updateJobPost = async (
 
   if (!existingJob) throw new ApiError(404, "Editable job post not found.");
 
+  const { documents: attachments, uploadedIds } = await uploadDocuments(
+    userId,
+    data.attachments ?? [],
+  );
+
   let job;
 
   try {
@@ -68,6 +87,20 @@ export const updateJobPost = async (
   } catch (error) {
     throw error;
   }
+
+  if (!job) {
+    await Promise.allSettled(
+      uploadedIds.map((fileId) => imageKit.files.delete(fileId)),
+    );
+    throw new ApiError(404, "Editable job post not found.");
+  }
+
+  const retainedIds = new Set(attachments.map(({ fileId }) => fileId));
+  await deleteDocuments(
+    existingJob.attachments?.filter(({ fileId }) => !retainedIds.has(fileId)),
+  );
+
+  return job;
 };
 
 export const deleteJobPost = async (userId: string, jobId: string) => {
@@ -83,6 +116,8 @@ export const deleteJobPost = async (userId: string, jobId: string) => {
     .returning();
 
   if (!job) throw new ApiError(404, "Deleteable job post not found.");
+
+  await deleteDocuments(job.attachments ?? []);
 
   return job;
 };

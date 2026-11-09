@@ -22,6 +22,20 @@
       "when": 1794054106459,
       "tag": "0002_smooth_maelstrom",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794214204486,
+      "tag": "0003_handy_captain_britain",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794214291945,
+      "tag": "0004_known_black_queen",
+      "breakpoints": true
     }
   ]
 }

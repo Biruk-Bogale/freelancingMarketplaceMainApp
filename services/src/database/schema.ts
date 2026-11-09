@@ -1,19 +1,12 @@
 import { relations } from "drizzle-orm";
 import {
-  AnyPgColumn,
   boolean,
-  check,
-  date,
-  index,
-  integer,
   jsonb,
   numeric,
   pgEnum,
   pgTable,
   text,
   timestamp,
-  unique,
-  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -24,25 +17,19 @@ export const contractStatus = pgEnum("contract_status", [
   "COMPLETED",
 ]);
 
-export const accounts = pgTable(
-  "accounts",
-  {
-    id: uuid("id").defaultRandom().primaryKey(),
-    auth_id: text("auth_id").notNull().unique(),
-    email: text("email").notNull(),
-    stripe_customer_id: text("stripe_customer_id").unique(),
-    stripe_connect_account_id: text("stripe_connect_account_id").unique(),
-    role: accountRole().default("CLIENT").notNull(),
-    identityVerified: boolean("identityVerified").default(false),
-    paymentMethodVerified: boolean("paymentMethodVerified").default(false),
-    isOnboardingComplete: boolean("isOnboardingComplete").default(false),
-    created_at: timestamp("created_at", { withTimezone: true }),
-    updated_at: timestamp("updated_at", { withTimezone: true }),
-  },
-  (table) => [
-    unique("accounts_auth_id_role_unique").on(table.auth_id, table.role),
-  ],
-);
+export const accounts = pgTable("accounts", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  auth_id: text("auth_id").notNull().unique(),
+  email: text("email").notNull(),
+  stripe_customer_id: text("stripe_customer_id").unique(),
+  stripe_connect_account_id: text("stripe_connect_account_id").unique(),
+  role: accountRole().default("CLIENT").notNull(),
+  identityVerified: boolean("identityVerified").default(false),
+  paymentMethodVerified: boolean("paymentMethodVerified").default(false),
+  isOnboardingComplete: boolean("isOnboardingComplete").default(false),
+  created_at: timestamp("created_at", { withTimezone: true }),
+  updated_at: timestamp("updated_at", { withTimezone: true }),
+});
 
 export const client_metadata = pgTable("client_metadata", {
   id: uuid("id").defaultRandom().primaryKey(),
