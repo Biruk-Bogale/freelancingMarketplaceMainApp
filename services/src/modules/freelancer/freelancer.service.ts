@@ -20,6 +20,7 @@ import {
   getAccountAuthCacheKey,
 } from "../../config/constants.js";
 import { redis } from "../../config/redis.js";
+import { addConnects } from "../connects/connects.service.js";
 
 export const getFreelancerProfile = async (
   userId: string,
@@ -264,6 +265,14 @@ export const saveFreelancerProfile = async (
       .filter((fileId) => fileId && !retainedImageIds.has(fileId))
       .map((fileId) => imageKit.files.delete(fileId)),
   );
+
+  try {
+    if (!isOnboarded) {
+      await addConnects(input.userId);
+    }
+  } catch (error) {
+    console.log(error, "onboarding freelancer connects adding error.");
+  }
 
   await redis.setEx(
     getAccountAuthCacheKey(input.userId, "freelancer"),
