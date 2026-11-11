@@ -1,14 +1,22 @@
 import { and, desc, eq, gte, sql } from "drizzle-orm";
 import {
   CONNECTS_CACHE_TTL_SECONDS,
+  CONNECTS_PLANS,
+  ConnectsPlan,
   getConnectsCacheKey,
   INITIAL_CONNECTS,
   PROPOSAL_CONNECTS,
 } from "../../config/constants.js";
 import { db } from "../../database/client.js";
-import { connects, connects_history } from "../../database/schema.js";
+import {
+  connects,
+  connects_history,
+  connects_purchase_history,
+} from "../../database/schema.js";
 import { ApiError } from "../../utils/api-error.js";
 import { redis } from "../../config/redis.js";
+import { env } from "../../config/env.js";
+import { stripe } from "../../config/stripe.js";
 
 const cacheBalance = (freelancerId: string, balance: number) =>
   redis.setEx(
@@ -123,3 +131,82 @@ export const getConnectsHistory = async (freelancerId: string) =>
     .where(eq(connects.freelancer_id, freelancerId))
     .orderBy(desc(connects_history.created_at))
     .limit(10);
+
+export const createConnectsCheckout = async (
+  freelancerId: string,
+  purchasedConnects: ConnectsPlan,
+) => {
+  if (!env.stripeSecretKey || !env.freelancerDashboard) {
+    throw new ApiError(503, "Connects payments are not configured.");
+  }
+
+  const session = await stripe.checkout.sessions.create({
+    mode: "payment",
+    line_items: [
+      {
+        quantity: 1,
+        price_data: {
+          currency: "usd",
+          unit_amount: CONNECTS_PLANS[purchasedConnects],
+          product_data: {
+            name: `${purchasedConnects} Connects`,
+            description: `Purchase ${purchasedConnects} Connects for your freelancer account.`,
+          },
+        },
+      },
+    ],
+    metadata: {
+      freelancerId,
+      purchasedConnects: String(purchasedConnects),
+    },
+    success_url: `${env.freelancerDashboard}/settings?section=connects&payment=succes`,
+    cancel_url: `${env.freelancerDashboard}/settings?section=connects`,
+  });
+
+  if (!session.url) throw new ApiError(502, "Stripe Checkout could not start.");
+  return session.url;
+};
+
+export const completeConnectsPurchase = async (
+  freelancerId: string,
+  purchasedConnects: ConnectsPlan,
+  paymentId: string,
+) => {
+  const balance = await db.transaction(async (transaction) => {
+    const [purchase] = await transaction
+      .insert(connects_purchase_history)
+      .values({
+        connects_id: sql`(select ${connects.id} from ${connects} where ${connects.freelancer_id} = ${freelancerId})`,
+        purchased_connects: purchasedConnects,
+        amount_paid: String(CONNECTS_PLANS[purchasedConnects] / 100),
+        payment_id: paymentId,
+        status: "COMPLETED",
+      })
+      .onConflictDoNothing({ target: connects_purchase_history.payment_id })
+      .returning();
+
+    if (!purchase) return;
+
+    const [updatedBalance] = await transaction
+      .update(connects)
+      .set({
+        connects: sql`${connects.connects} + ${purchasedConnects}`,
+        updated_at: new Date(),
+      })
+      .where(eq(connects.freelancer_id, freelancerId))
+      .returning();
+
+    if (!updatedBalance) throw new ApiError(404, "Connects balance not found.");
+
+    await transaction.insert(connects_history).values({
+      connects_id: updatedBalance.id,
+      type: "Connects purchased",
+      description: `Purchased ${purchasedConnects} Connects`,
+      amount: purchasedConnects,
+    });
+
+    return updatedBalance;
+  });
+
+  if (balance) await cacheBalance(freelancerId, balance.connects);
+};

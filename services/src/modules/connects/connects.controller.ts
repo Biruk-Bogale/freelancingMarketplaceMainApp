@@ -2,7 +2,15 @@ import { RequestHandler } from "express";
 import { requireFreelancer } from "../freelancer/freelancer.controller.js";
 import { ApiResponse } from "../../types/common.types.js";
 import { asyncHandler } from "../../utils/async-handler.js";
-import { getConnectsHistory } from "./connects.service.js";
+import {
+  completeConnectsPurchase,
+  createConnectsCheckout,
+  getConnectsHistory,
+} from "./connects.service.js";
+import { CONNECTS_PLANS, ConnectsPlan } from "../../config/constants.js";
+import { ApiError } from "../../utils/api-error.js";
+import { env } from "../../config/env.js";
+import { stripe } from "../../config/stripe.js";
 
 export const getAvailableConnects: RequestHandler = async (
   request,
@@ -31,3 +39,70 @@ export const getLoggedInFreelancerConnectsHistory: RequestHandler =
 
     response.status(200).json(body);
   });
+
+export const buyConnects: RequestHandler = asyncHandler(
+  async (request, response) => {
+    const auth = await requireFreelancer(request);
+    const purchasedConnects = Number(request.body?.connects) as ConnectsPlan;
+
+    if (!(purchasedConnects in CONNECTS_PLANS)) {
+      throw new ApiError(400, "Select a valid Connects package.");
+    }
+
+    const url = await createConnectsCheckout(auth.userId, purchasedConnects);
+    response.status(200).json({
+      success: true,
+      message: "Stripe Checkout created.",
+      data: { url },
+    } satisfies ApiResponse<{ url: string }>);
+  },
+);
+
+export const connectsWebhook: RequestHandler = asyncHandler(
+  async (request, response) => {
+    const signature = request.headers["stripe-signature"];
+    if (!env.stripeWebhookSecret || typeof signature !== "string") {
+      await request.logger.warn({
+        message: "Webhook signature rejected",
+        eventName: "webhook.inbound.rejected",
+        attributes: {
+          "webhook.source": "stripe",
+          "webhook.reject_reason": "missing_signature_or_secret",
+        },
+      });
+      throw new ApiError(400, "Invalid Stripe webhook.");
+    }
+
+    let event;
+    try {
+      event = stripe.webhooks.constructEvent(
+        request.body,
+        signature,
+        env.stripeWebhookSecret,
+      );
+    } catch (error) {}
+
+    if (event?.type === "checkout.session.completed") {
+      const session = event.data.object;
+      const purchasedConnects = Number(
+        session.metadata?.purchasedConnects,
+      ) as ConnectsPlan;
+      const freelancerId = session.metadata?.freelancerId;
+
+      if (
+        session.payment_status === "paid" &&
+        purchasedConnects in CONNECTS_PLANS
+      ) {
+        if (freelancerId) {
+          await completeConnectsPurchase(
+            freelancerId,
+            purchasedConnects,
+            session.id,
+          );
+        }
+      }
+    }
+
+    response.status(200).json({ received: true });
+  },
+);

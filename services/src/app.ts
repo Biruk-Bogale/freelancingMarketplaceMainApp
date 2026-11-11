@@ -12,11 +12,20 @@ export const app = express();
 
 app.disable("x-powered-by");
 app.use(
-  withOneMinuteLogs({
-    apiKey: process.env.ONE_MINUTE_LOGS_API_KEY!,
-    projectName: "services",
-    environment: env.nodeEnv,
-  }),
+  `${API_PREFIX}/meetings/webhook`,
+  express.raw({ type: "application/json" }),
+);
+app.use(
+  withOneMinuteLogs(
+    {
+      apiKey: process.env.ONE_MINUTE_LOGS_API_KEY!,
+      projectName: "ZialemMarketplace",
+      environment: env.nodeEnv,
+    },
+    {
+      autoLogRequests: false,
+    },
+  ),
 );
 app.use(express.json({ limit: "20mb" }));
 app.use(cors());
