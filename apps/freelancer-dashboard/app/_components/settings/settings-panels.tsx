@@ -2,7 +2,10 @@
 
 import { Icon } from "@iconify/react";
 import { useState } from "react";
-import { connectsHistory, earningsHistory } from "./settings-data";
+import { earningsHistory } from "./settings-data";
+import { useAuth, useUser } from "@clerk/nextjs";
+import { useQuery } from "@tanstack/react-query";
+import { format } from "timeago.js";
 
 const Panel = ({
   title,
@@ -22,7 +25,87 @@ const Panel = ({
   </section>
 );
 
+const ConnectsHistorySkeleton = () => (
+  <div aria-label="Loading Connects history" role="status">
+    {Array.from({ length: 4 }).map((_, index) => (
+      <div
+        key={index}
+        className={`flex animate-pulse items-center gap-4 px-5 py-4 sm:px-6 ${index ? "border-t border-black/6" : ""}`}
+      >
+        <span className="h-9 w-9 shrink-0 rounded-full bg-[#e9ece6]" />
+        <div className="min-w-0 flex-1">
+          <div className="h-3.5 w-36 rounded-full bg-[#e4e7e1]" />
+          <div className="mt-2 h-3 w-52 max-w-full rounded-full bg-[#eef0ec]" />
+        </div>
+        <span className="h-3.5 w-8 rounded-full bg-[#e4e7e1]" />
+      </div>
+    ))}
+  </div>
+);
+
 export function ConnectsPanel({ onBuy }: { onBuy: () => void }) {
+  const { user } = useUser();
+  const { getToken } = useAuth();
+
+  const { data: connectsMetadata, isLoading: connectsMetadataLoading } =
+    useQuery({
+      queryKey: ["connects"],
+      enabled: Boolean(user),
+      queryFn: async () => {
+        const token = await getToken();
+
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URI}/connects?role=freelancer`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            cache: "no-store",
+          },
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            result.message || "The client profile could not be loaded.",
+          );
+        }
+
+        return result.data;
+      },
+    });
+
+  const { data: connectsHistory, isLoading: connectsHistoryLoading } = useQuery(
+    {
+      queryKey: ["connects-history"],
+      enabled: Boolean(user),
+      queryFn: async () => {
+        const token = await getToken();
+
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URI}/connects/history?role=freelancer`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            cache: "no-store",
+          },
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            result.message || "The client profile could not be loaded.",
+          );
+        }
+
+        return result.data;
+      },
+    },
+  );
+
   return (
     <Panel
       title="Connects"
@@ -32,7 +115,7 @@ export function ConnectsPanel({ onBuy }: { onBuy: () => void }) {
         <div>
           <p className="text-xs text-[#7b8078]">Available balance</p>
           <p className="mt-1 text-3xl font-semibold">
-            64{" "}
+            {connectsMetadata?.connects || "..."}{" "}
             <span className="text-sm font-normal text-[#7b8078]">Connects</span>
           </p>
         </div>
@@ -44,38 +127,45 @@ export function ConnectsPanel({ onBuy }: { onBuy: () => void }) {
           Buy Connects
         </button>
       </div>
+
       <div>
-        {connectsHistory.map((item, index) => (
-          <div
-            key={item.id}
-            className={`flex items-center gap-4 px-5 py-4 sm:px-6 ${index ? "border-t border-black/6" : ""}`}
-          >
-            <span
-              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${item.amount > 0 ? "bg-[#e7f2e4] text-[#4d784a]" : "bg-[#f1f0e7] text-[#766f47]"}`}
-            >
-              <Icon
-                icon={
-                  item.amount > 0
-                    ? "solar:add-circle-linear"
-                    : "solar:plain-2-linear"
-                }
-                width="18"
-              />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold">{item.label}</p>
-              <p className="mt-1 truncate text-xs text-[#858a82]">
-                {item.detail} · {item.date}
-              </p>
-            </div>
-            <strong
-              className={`text-sm ${item.amount > 0 ? "text-[#4d784a]" : "text-[#343833]"}`}
-            >
-              {item.amount > 0 ? "+" : ""}
-              {item.amount}
-            </strong>
+        {connectsHistoryLoading || connectsMetadataLoading ? (
+          <ConnectsHistorySkeleton />
+        ) : (
+          <div>
+            {connectsHistory?.map((item: any, index: number) => (
+              <div
+                key={item.id}
+                className={`flex items-center gap-4 px-5 py-4 sm:px-6 ${index ? "border-t border-black/6" : ""}`}
+              >
+                <span
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${item.amount > 0 ? "bg-[#e7f2e4] text-[#4d784a]" : "bg-[#f1f0e7] text-[#766f47]"}`}
+                >
+                  <Icon
+                    icon={
+                      item.amount > 0
+                        ? "solar:add-circle-linear"
+                        : "solar:plain-2-linear"
+                    }
+                    width="18"
+                  />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold">{item.type}</p>
+                  <p className="mt-1 truncate text-xs text-[#858a82]">
+                    {item.description} · {format(item.created_at)}
+                  </p>
+                </div>
+                <strong
+                  className={`text-sm ${item.amount > 0 ? "text-[#4d784a]" : "text-[#343833]"}`}
+                >
+                  {item.amount > 0 ? "+" : ""}
+                  {item.amount}
+                </strong>
+              </div>
+            ))}
           </div>
-        ))}
+        )}
       </div>
     </Panel>
   );
