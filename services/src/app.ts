@@ -12,7 +12,7 @@ export const app = express();
 
 app.disable("x-powered-by");
 app.use(
-  `${API_PREFIX}/meetings/webhook`,
+  `${API_PREFIX}/connects/webhook`,
   express.raw({ type: "application/json" }),
 );
 app.use(
