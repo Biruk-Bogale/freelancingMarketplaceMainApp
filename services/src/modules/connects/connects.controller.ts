@@ -99,6 +99,17 @@ export const connectsWebhook: RequestHandler = asyncHandler(
             purchasedConnects,
             session.id,
           );
+
+          await request.logger.info({
+            message: "Payment succeeded",
+            eventName: "payment.charge.succeeded",
+            attributes: {
+              "payment.provider": "stripe",
+              "payment.amount": CONNECTS_PLANS[purchasedConnects],
+              "payment.currency": "USD",
+              "payment.transaction_id": session.id,
+            },
+          });
         }
       }
     }

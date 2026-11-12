@@ -9,6 +9,7 @@ import {
 } from "../../config/constants.js";
 import { db } from "../../database/client.js";
 import {
+  accounts,
   connects,
   connects_history,
   connects_purchase_history,
@@ -140,8 +141,32 @@ export const createConnectsCheckout = async (
     throw new ApiError(503, "Connects payments are not configured.");
   }
 
+  const [account] = await db
+    .select()
+    .from(accounts)
+    .where(eq(accounts.auth_id, freelancerId))
+    .limit(1);
+
+  if (!account) throw new ApiError(404, "Freelancer account not found.");
+
+  let customerId = account.stripe_customer_id;
+
+  if (!customerId) {
+    const customer = await stripe.customers.create({
+      email: account.email,
+      metadata: { freelancerId },
+    });
+    customerId = customer.id;
+
+    await db
+      .update(accounts)
+      .set({ stripe_customer_id: customerId, updated_at: new Date() })
+      .where(eq(accounts.auth_id, freelancerId));
+  }
+
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
+    customer: customerId,
     line_items: [
       {
         quantity: 1,
