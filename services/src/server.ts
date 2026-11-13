@@ -3,6 +3,7 @@ import { SERVICE_NAME } from "./config/constants.js";
 import { app } from "./app.js";
 import { env } from "./config/env.js";
 import { connectRedis, disconnectRedis } from "./config/redis.js";
+import { disconnectNats } from "./config/nats.js";
 
 let server: Server | undefined;
 let isShuttingDown = false;
@@ -44,6 +45,7 @@ const shutdown = async (signal: NodeJS.Signals): Promise<void> => {
 
   try {
     await closeHttpServer();
+    await disconnectNats();
     await disconnectRedis();
     process.exit(0);
   } catch (error) {
