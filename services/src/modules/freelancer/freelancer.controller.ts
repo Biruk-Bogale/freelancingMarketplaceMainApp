@@ -6,6 +6,7 @@ import { FreelancerProfileData, SaveFreelancerProfileInput } from "./@types.js";
 import { requireText } from "../../config/constants.js";
 import {
   getFreelancerProfile,
+  getMatchedJobPosts,
   saveFreelancerProfile,
 } from "./freelancer.service.js";
 
@@ -173,5 +174,41 @@ export const upsertFreelanceProfile: RequestHandler = asyncHandler(
     };
 
     response.status(200).json(body);
+  },
+);
+
+export const getFreelancerJobFeed: RequestHandler = asyncHandler(
+  async (request, response) => {
+    const auth = await requireFreelancer(request);
+    const list = (value: unknown) =>
+      typeof value === "string" ? value.split(",").filter(Boolean) : undefined;
+    const number = (value: unknown) => {
+      const parsed = Number(value);
+      return value !== undefined && Number.isFinite(parsed)
+        ? parsed
+        : undefined;
+    };
+
+    const filters = {
+      sort: request.query.filter === "recent" ? "recent" : "best-match",
+      levels: list(request.query.levels),
+      durations: list(request.query.durations),
+      minBudget: number(request.query.minBudget),
+      maxBudget: number(request.query.maxBudget),
+      minProposals: number(request.query.minProposals),
+      maxProposals: number(request.query.maxProposals),
+      paymentVerified: request.query.paymentVerified === "true",
+    } as const;
+
+    const jobs = await getMatchedJobPosts(auth.userId, filters);
+
+    response.status(200).json({
+      success: true,
+      message:
+        filters.sort === "recent"
+          ? "Recent job posts retrieved."
+          : "Matched job posts retrieved.",
+      data: jobs,
+    });
   },
 );

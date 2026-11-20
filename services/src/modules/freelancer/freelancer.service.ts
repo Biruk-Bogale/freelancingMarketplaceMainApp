@@ -1,9 +1,12 @@
-import { and, eq } from "drizzle-orm";
+import { and, count, desc, eq } from "drizzle-orm";
 import type { createLogger } from "@oneminutelogs/express";
 import {
   accounts,
+  client_metadata,
   freelancer_metadata,
   freelancer_portfolios,
+  job_posts,
+  proposals,
 } from "../../database/schema.js";
 import {
   FreelancerProfileData,
@@ -286,4 +289,118 @@ export const saveFreelancerProfile = async (
   );
 
   return profile;
+};
+
+export interface JobFeedFilters {
+  sort?: "best-match" | "recent";
+  levels?: string[];
+  durations?: string[];
+  minBudget?: number;
+  maxBudget?: number;
+  minProposals?: number;
+  maxProposals?: number;
+  paymentVerified?: boolean;
+}
+
+// Strips spacing/punctuation so equivalent skill names entered through
+// different UI conventions still match, e.g. "Next Js" (freelancer skill
+// picker) vs "Next.js" (job post skill tag) — both normalize to "nextjs".
+const normalizeSkill = (skill: string) =>
+  skill.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+// Shared by both the freelancer and agency job feeds — "skills" is either a
+// freelancer's own skills or an agency's tags, matched against each job's
+// required skills and title/description text the same way either side.
+export const getMatchedJobPostsBySkills = async (
+  skillList: string[],
+  filters: JobFeedFilters = {},
+) => {
+  const skills = skillList.map(normalizeSkill);
+
+  const jobs = await db
+    .select({
+      job: job_posts,
+      companyName: client_metadata.company_name,
+      paymentVerified: accounts.paymentMethodVerified,
+    })
+    .from(job_posts)
+    .innerJoin(accounts, eq(job_posts.client_id, accounts.auth_id))
+    .innerJoin(
+      client_metadata,
+      eq(job_posts.client_id, client_metadata.auth_id),
+    )
+    .where(eq(job_posts.status, "PUBLISHED"))
+    .orderBy(desc(job_posts.published_at));
+
+  const proposalCounts = await db
+    .select({ jobId: proposals.job_id, count: count(proposals.id) })
+    .from(proposals)
+    .groupBy(proposals.job_id);
+
+  const counts = new Map(
+    proposalCounts?.map((item) => [item.jobId, Number(item.count)]),
+  );
+
+  const filteredJobs = jobs
+    .map(({ job, companyName, paymentVerified }) => ({
+      ...job,
+      companyName,
+      paymentVerified: paymentVerified === true,
+      proposalCount: counts?.get(job.id) ?? 0,
+    }))
+    .filter((job) => {
+      const budget = Number(job.total_budget);
+      return (
+        (!filters.levels?.length ||
+          filters.levels.includes(job.expertise_level)) &&
+        (!filters.durations?.length ||
+          filters.durations.includes(job.expected_duration)) &&
+        (filters.minBudget === undefined || budget >= filters.minBudget) &&
+        (filters.maxBudget === undefined || budget <= filters.maxBudget) &&
+        (filters.minProposals === undefined ||
+          job.proposalCount >= filters.minProposals) &&
+        (filters.maxProposals === undefined ||
+          job.proposalCount <= filters.maxProposals) &&
+        (!filters.paymentVerified || job.paymentVerified)
+      );
+    });
+
+  if (filters.sort === "recent") return filteredJobs;
+
+  return filteredJobs
+    .map((job) => {
+      const jobSkills = job.skills.map(normalizeSkill);
+      const content = normalizeSkill(`${job.title} ${job.description}`);
+      const skillMatches = skills.filter((skill) =>
+        jobSkills.some(
+          (jobSkill) => jobSkill === skill || jobSkill.includes(skill),
+        ),
+      ).length;
+      const contentMatches = skills.filter((skill) =>
+        content.includes(skill),
+      ).length;
+
+      return { ...job, matchScore: skillMatches * 2 + contentMatches };
+    })
+    .filter((job) => job.matchScore > 0)
+    .sort(
+      (first, second) =>
+        second.matchScore - first.matchScore ||
+        new Date(second.published_at ?? second.created_at ?? 0).getTime() -
+          new Date(first.published_at ?? first?.created_at ?? 0).getTime(),
+    );
+};
+
+export const getMatchedJobPosts = async (
+  userId: string,
+  filters: JobFeedFilters = {},
+) => {
+  const [profile] = await db
+    .select({ skills: freelancer_metadata.skills })
+    .from(freelancer_metadata)
+    .where(eq(freelancer_metadata.auth_id, userId));
+
+  if (!profile) throw new ApiError(404, "Freelancer profile not found.");
+
+  return getMatchedJobPostsBySkills(profile.skills, filters);
 };
