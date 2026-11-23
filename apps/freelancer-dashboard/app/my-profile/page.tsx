@@ -3,7 +3,7 @@ import { ProfileEditor } from "./profile-editor";
 import { Suspense } from "react";
 
 export const metadata: Metadata = {
-  title: "My Profile | OneMarketplace.io",
+  title: "My Profile | ZialemMarketplace.io",
   description:
     "Manage your freelancer profile, portfolio, skills, and professional information.",
 };

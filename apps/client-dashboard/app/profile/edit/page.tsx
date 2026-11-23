@@ -4,7 +4,7 @@ import { ClientProfile } from "../../_components/profile/client-profile";
 import { Suspense } from "react";
 
 export const metadata: Metadata = {
-  title: "Set Up Client Profile | OneMarketplace.io",
+  title: "Set Up Client Profile | ZialemMarketplace.io",
   description:
     "Set up the client and company information shown across jobs, proposals, and contracts.",
 };

@@ -352,7 +352,7 @@ export function JobPostForm({ initialJob }: { initialJob?: InitialJobPost }) {
         </div>
 
         <p className="rounded-xl bg-[#f3f5f1] p-3 text-xs text-[#737970]">
-          All job posts are publicly visible in the OneMarketplace.io talent
+          All job posts are publicly visible in the ZialemMarketplace.io talent
           marketplace.
         </p>
       </Section>
