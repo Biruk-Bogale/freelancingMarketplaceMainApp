@@ -24,6 +24,20 @@ import {
 } from "../../config/constants.js";
 import { redis } from "../../config/redis.js";
 import { addConnects } from "../connects/connects.service.js";
+import { createClerkClient } from "@clerk/backend";
+
+const getClientCountry = async (clientId: string) => {
+  if (!env.clerkSecretKey) {
+    throw new ApiError(503, "Authentication is not configured.");
+  }
+
+  const client = await createClerkClient({
+    secretKey: env.clerkSecretKey,
+  }).users.getUser(clientId);
+  const country = client.unsafeMetadata.country;
+
+  return typeof country === "string" ? country : null;
+};
 
 export const getFreelancerProfile = async (
   userId: string,
@@ -337,6 +351,15 @@ export const getMatchedJobPostsBySkills = async (
     .from(proposals)
     .groupBy(proposals.job_id);
 
+  const clientCountries = new Map(
+    await Promise.all(
+      [...new Set(jobs.map(({ job }) => job.client_id))].map(
+        async (clientId) =>
+          [clientId, await getClientCountry(clientId)] as const,
+      ),
+    ),
+  );
+
   const counts = new Map(
     proposalCounts?.map((item) => [item.jobId, Number(item.count)]),
   );
@@ -345,6 +368,7 @@ export const getMatchedJobPostsBySkills = async (
     .map(({ job, companyName, paymentVerified }) => ({
       ...job,
       companyName,
+      clientCountry: clientCountries.get(job.client_id) ?? null,
       paymentVerified: paymentVerified === true,
       proposalCount: counts?.get(job.id) ?? 0,
     }))
@@ -403,4 +427,42 @@ export const getMatchedJobPosts = async (
   if (!profile) throw new ApiError(404, "Freelancer profile not found.");
 
   return getMatchedJobPostsBySkills(profile.skills, filters);
+};
+
+export const getFreelancerJobPost = async (jobId: string) => {
+  const [result] = await db
+    .select({
+      job: job_posts,
+      companyName: client_metadata.company_name,
+      companyDescription: client_metadata.company_description,
+      paymentVerified: accounts.paymentMethodVerified,
+      clientJoinedAt: accounts.created_at,
+    })
+    .from(job_posts)
+    .innerJoin(accounts, eq(job_posts.client_id, accounts.auth_id))
+    .innerJoin(
+      client_metadata,
+      eq(job_posts.client_id, client_metadata.auth_id),
+    )
+    .where(and(eq(job_posts.id, jobId), eq(job_posts.status, "PUBLISHED")))
+    .limit(1);
+
+  if (!result) throw new ApiError(404, "Job post not found.");
+
+  const [proposalTotal] = await db
+    .select({ count: count(proposals.id) })
+    .from(proposals)
+    .where(eq(proposals.job_id, jobId));
+
+  const clientCountry = await getClientCountry(result.job.client_id);
+
+  return {
+    ...result.job,
+    companyName: result.companyName,
+    companyDescription: result.companyDescription,
+    clientCountry,
+    paymentVerified: result.paymentVerified === true,
+    clientJoinedAt: result.clientJoinedAt,
+    proposalCount: Number(proposalTotal?.count ?? 0),
+  };
 };

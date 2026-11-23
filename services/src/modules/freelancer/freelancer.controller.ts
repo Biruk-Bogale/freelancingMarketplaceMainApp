@@ -5,6 +5,7 @@ import { ApiResponse } from "../../types/common.types.js";
 import { FreelancerProfileData, SaveFreelancerProfileInput } from "./@types.js";
 import { requireText } from "../../config/constants.js";
 import {
+  getFreelancerJobPost,
   getFreelancerProfile,
   getMatchedJobPosts,
   saveFreelancerProfile,
@@ -209,6 +210,21 @@ export const getFreelancerJobFeed: RequestHandler = asyncHandler(
           ? "Recent job posts retrieved."
           : "Matched job posts retrieved.",
       data: jobs,
+    });
+  },
+);
+
+export const getFreelancerJobDetails: RequestHandler = asyncHandler(
+  async (request, response) => {
+    await requireFreelancer(request);
+    const job = await getFreelancerJobPost(
+      requireText(request.params.id, "Job ID"),
+    );
+
+    response.status(200).json({
+      success: true,
+      message: "Job post retrieved.",
+      data: job,
     });
   },
 );
