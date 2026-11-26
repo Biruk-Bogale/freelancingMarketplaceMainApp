@@ -1,6 +1,7 @@
 import { and, desc, eq, gte, inArray, ne, sql } from "drizzle-orm";
 import { db } from "../../database/client.js";
 import {
+  client_metadata,
   connects,
   connects_history,
   job_posts,
@@ -163,3 +164,29 @@ export const getFreelancerProposalMetadata = async (freelancerId: string) => {
     },
   };
 };
+
+export const getFreelancerProposals = async (freelancerId: string) =>
+  db
+    .select({
+      id: proposals.id,
+      jobId: proposals.job_id,
+      title: job_posts.title,
+      company: client_metadata.company_name,
+      status: proposals.status,
+      submittedAt: proposals.created_at,
+      budget: job_posts.total_budget,
+      bidAmount: proposals.bid_amount,
+      duration: proposals.duration,
+      coverLetter: proposals.cover_letter,
+      skills: job_posts.skills,
+    })
+    .from(proposals)
+    .innerJoin(job_posts, eq(proposals.job_id, job_posts.id))
+    .leftJoin(client_metadata, eq(job_posts.client_id, client_metadata.auth_id))
+    .where(
+      and(
+        eq(proposals.sender_id, freelancerId),
+        eq(proposals.sender_type, "FREELANCER"),
+      ),
+    )
+    .orderBy(desc(proposals.created_at));

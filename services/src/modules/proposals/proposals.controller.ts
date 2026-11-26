@@ -5,6 +5,7 @@ import { requireText } from "../../config/constants.js";
 import { requireFreelancer } from "../freelancer/freelancer.controller.js";
 import {
   getFreelancerProposalMetadata,
+  getFreelancerProposals,
   submitProposal,
 } from "./proposals.service.js";
 
@@ -52,6 +53,20 @@ export const getProposalMetadata: RequestHandler = asyncHandler(
       success: true,
       message: "Proposal metadata retrieved.",
       data: metadata,
+    });
+  },
+);
+
+export const getProposals: RequestHandler = asyncHandler(
+  async (request, response) => {
+    if (!request.auth) throw new ApiError(401, "Authentication is required.");
+
+    const proposals = await getFreelancerProposals(request.auth.userId);
+
+    response.status(200).json({
+      success: true,
+      message: "Proposals retrieved.",
+      data: proposals,
     });
   },
 );
