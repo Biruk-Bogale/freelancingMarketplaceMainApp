@@ -3,7 +3,10 @@ import { ApiError } from "../../utils/api-error.js";
 import { asyncHandler } from "../../utils/async-handler.js";
 import { requireText } from "../../config/constants.js";
 import { requireFreelancer } from "../freelancer/freelancer.controller.js";
-import { submitProposal } from "./proposals.service.js";
+import {
+  getFreelancerProposalMetadata,
+  submitProposal,
+} from "./proposals.service.js";
 
 export const createProposal: RequestHandler = asyncHandler(
   async (request, response) => {
@@ -37,6 +40,18 @@ export const createProposal: RequestHandler = asyncHandler(
       success: true,
       message: "Proposal submitted.",
       data: result,
+    });
+  },
+);
+
+export const getProposalMetadata: RequestHandler = asyncHandler(
+  async (request, response) => {
+    const auth = await requireFreelancer(request);
+    const metadata = await getFreelancerProposalMetadata(auth.userId);
+    response.status(200).json({
+      success: true,
+      message: "Proposal metadata retrieved.",
+      data: metadata,
     });
   },
 );

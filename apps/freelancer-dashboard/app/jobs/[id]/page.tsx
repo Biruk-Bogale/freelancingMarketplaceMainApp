@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { Metadata } from "next";
 import JobDetails from "./job-details";
 
 export const metadata: Metadata = {

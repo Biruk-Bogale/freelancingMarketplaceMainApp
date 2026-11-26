@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { Icon } from "@iconify/react";
@@ -13,10 +14,16 @@ import {
 } from "./_components/jobs/job-filter-popover";
 import { ProposalModal } from "./_components/jobs/proposal-modal";
 import type { Job } from "./_components/jobs/types";
-import { redirect } from "next/navigation";
+import {
+  redirect,
+  usePathname,
+  useRouter,
+  useSearchParams,
+} from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth, useUser } from "@clerk/nextjs";
 import { format } from "timeago.js";
+import { useProposalMetadata } from "./_components/proposals/use-proposal-metadata";
 
 export const proposalRange = (range: string) => {
   if (range === "Less than 5") return { maxProposals: "4" };
@@ -60,6 +67,9 @@ export function FreelancerDashboard() {
   const [saved, setSaved] = useState<number[]>([]);
   const [proposalJob, setProposalJob] = useState<Job | null>(null);
   const [filters, setFilters] = useState<JobFilters>(emptyJobFilters);
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
 
   const { data: profileMetaData, isLoading: profileMetaDataLoading } = useQuery(
     {
@@ -210,6 +220,8 @@ export function FreelancerDashboard() {
     },
   });
 
+  console.log(jobs);
+
   const mappedJobs = useMemo<Job[]>(
     () =>
       jobs.map((job: any) => ({
@@ -224,10 +236,30 @@ export function FreelancerDashboard() {
         duration: job.expected_duration,
         description: job.description,
         skills: job.skills,
+        screeningQuestions: job.screening_questions ?? [],
         proposals: String(job.proposalCount),
+        hires: job.hireCount ?? 0,
         featured: (job.matchScore ?? 0) >= 4,
       })),
     [activeTab, jobs],
+  );
+
+  const openProposalModal = (job: Job) => {
+    setProposalJob(job);
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("proposal", job.id);
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  };
+
+  const { data: proposalMetadata, isLoading: proposalMetadataLoading } =
+    useProposalMetadata();
+
+  const appliedJobIds = useMemo(
+    () =>
+      new Set(
+        proposalMetadata?.proposals?.map((proposal) => proposal.jobId) ?? [],
+      ),
+    [proposalMetadata],
   );
 
   const visibleJobs = useMemo(() => {
@@ -351,11 +383,14 @@ export function FreelancerDashboard() {
                     key={job.id}
                     job={job}
                     saved={saved.includes(job.id)}
-                    onSave={() => toggleSaved(job.id)}
-                    onPropose={() => setProposalJob(job)}
+                    onSave={() => void toggleSaved(job.id)}
+                    onPropose={() => openProposalModal(job)}
+                    hasApplied={appliedJobIds.has(job.id)}
+                    proposalMetadataLoading={proposalMetadataLoading}
                   />
                 ))
               )}
+
               {!visibleJobs.length && (
                 <div className="rounded-2xl border border-dashed border-black/12 bg-white px-6 py-16 text-center">
                   <Icon
@@ -391,9 +426,12 @@ export function FreelancerDashboard() {
               </div>
               <div className="mt-5 grid grid-cols-3 gap-2 text-center">
                 {[
-                  ["7", "Active"],
-                  ["3", "Viewed"],
-                  ["2", "Interviews"],
+                  [String(proposalMetadata?.counts?.active ?? "..."), "Active"],
+                  [String(proposalMetadata?.counts?.viewed ?? "..."), "Viewed"],
+                  [
+                    String(proposalMetadata?.counts?.interviewed ?? "..."),
+                    "Interviews",
+                  ],
                 ].map(([value, label], index) => (
                   <div
                     key={label}

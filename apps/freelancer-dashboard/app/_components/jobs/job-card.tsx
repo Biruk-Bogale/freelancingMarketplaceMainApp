@@ -148,7 +148,7 @@ export function JobCard({
           disabled={proposalMetadataLoading || hasApplied}
           className="cursor-pointer disabled:cursor-no-drop rounded-xl bg-[#252724] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#3b3e39] disabled:opacity-50"
         >
-          Submit a proposal
+          {hasApplied ? "Applied" : "Submit a proposal"}
         </button>
       </div>
     </article>

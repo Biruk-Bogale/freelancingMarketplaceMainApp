@@ -1,12 +1,14 @@
 "use client";
 
 import { DashboardHeader } from "@/app/_components/dashboard/dashboard-header";
+import { useProposalMetadata } from "@/app/_components/proposals/use-proposal-metadata";
 import { countries } from "@/utils/countries";
 import { useAuth, useUser } from "@clerk/nextjs";
 import { Icon } from "@iconify/react";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
+import React, { useMemo } from "react";
 import { format } from "timeago.js";
 
 type JobDetailsData = {
@@ -109,6 +111,21 @@ const JobDetails = () => {
       return result.data;
     },
   });
+
+  const { data: proposalMetadata, isLoading: proposalMetadataLoading } =
+    useProposalMetadata();
+
+  const hasApplied =
+    proposalMetadata?.proposals?.some((proposal) => proposal.jobId === id) ??
+    false;
+
+  const appliedJobIds = useMemo(
+    () =>
+      new Set(
+        proposalMetadata?.proposals?.map((proposal) => proposal.jobId) ?? [],
+      ),
+    [proposalMetadata],
+  );
 
   return (
     <div className="min-h-svh bg-[#f4f6f2] font-(family-name:--font-dm-sans) text-[#242724]">
@@ -295,18 +312,33 @@ const JobDetails = () => {
               <p className="mt-2 text-xs leading-5 text-[#777d75]">
                 Protected through milestone-based payments.
               </p>
-              <Link
-                href={`/?proposal=${id}`}
-                className="mt-6 flex w-full items-center justify-center rounded-xl bg-[#252724] px-5 py-3 text-sm font-semibold text-white! hover:bg-[#3b3e39]"
-              >
-                Submit a proposal
-              </Link>
-              <button
-                type="button"
-                className="mt-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-black/10 px-5 py-3 text-sm font-semibold hover:bg-black/3"
-              >
-                <Icon icon="solar:bookmark-linear" width="18" /> Save job
-              </button>
+              {proposalMetadataLoading || hasApplied ? (
+                <button
+                  type="button"
+                  disabled
+                  className="mt-6 flex w-full cursor-not-allowed items-center justify-center rounded-xl bg-[#dfe3dc] px-5 py-3 text-sm font-semibold text-[#747a72]"
+                >
+                  {hasApplied ? "Proposal submitted" : "Checking proposal..."}
+                </button>
+              ) : (
+                <>
+                  <Link
+                    href={`/?proposal=${id}`}
+                    className="mt-6 flex w-full items-center justify-center rounded-xl bg-[#252724] px-5 py-3 text-sm font-semibold text-white! hover:bg-[#3b3e39]"
+                  >
+                    Submit a proposal
+                  </Link>
+
+                  <button
+                    type="button"
+                    disabled={appliedJobIds.has(job.id)}
+                    className="mt-3 disabled:opacity-50 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-black/10 px-5 py-3 text-sm font-semibold hover:bg-black/3"
+                  >
+                    <Icon icon="solar:bookmark-linear" width="18" /> Save job
+                  </button>
+                </>
+              )}
+
               <p className="mt-5 text-center text-xs text-[#81867e]">
                 {proposalLabel(job.proposalCount)} · {job.hireCount} hired
               </p>
@@ -382,7 +414,7 @@ const JobDetails = () => {
                       : "recently"}
                   </p>
                   <p className="mt-1 text-xs text-[#838880]">
-                    ZialemMarketplace.io client
+                    OneMarketplace.io client
                   </p>
                 </div>
               </div>

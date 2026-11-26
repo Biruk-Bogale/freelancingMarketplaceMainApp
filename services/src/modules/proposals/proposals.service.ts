@@ -118,3 +118,48 @@ export const submitProposal = async (
 
   return result;
 };
+
+const ACTIVE_PROPOSAL_STATUSES = new Set([
+  "SUBMITTED",
+  "VIEWED",
+  "INTERVIEWED",
+  "HIRED",
+]);
+
+export const getFreelancerProposalMetadata = async (freelancerId: string) => {
+  const freelancerProposals = await db
+    .select({
+      jobId: proposals.job_id,
+      status: proposals.status,
+      submittedAt: proposals.created_at,
+    })
+    .from(proposals)
+    .where(
+      and(
+        eq(proposals.sender_id, freelancerId),
+        eq(proposals.sender_type, "FREELANCER"),
+      ),
+    )
+    .orderBy(desc(proposals.created_at));
+
+  const normalizedProposals = freelancerProposals.map((proposal) => ({
+    ...proposal,
+    status: proposal.status.toUpperCase(),
+  }));
+
+  return {
+    proposals: normalizedProposals,
+    counts: {
+      total: normalizedProposals.length,
+      active: normalizedProposals.filter((proposal) =>
+        ACTIVE_PROPOSAL_STATUSES.has(proposal.status),
+      ).length,
+      viewed: normalizedProposals.filter(
+        (proposal) => proposal.status === "VIEWED",
+      ).length,
+      interviewed: normalizedProposals.filter(
+        (proposal) => proposal.status === "INTERVIEWED",
+      ).length,
+    },
+  };
+};
