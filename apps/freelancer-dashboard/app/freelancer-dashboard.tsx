@@ -1,9 +1,10 @@
+/* eslint-disable react-hooks/purity */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { Icon } from "@iconify/react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { DashboardHeader } from "./_components/dashboard/dashboard-header";
 import { WorkspaceSidebar } from "./_components/dashboard/workspace-sidebar";
 import { JobCard } from "./_components/jobs/job-card";
@@ -24,6 +25,26 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth, useUser } from "@clerk/nextjs";
 import { format } from "timeago.js";
 import { useProposalMetadata } from "./_components/proposals/use-proposal-metadata";
+
+type ApiJob = {
+  id: string;
+  title: string;
+  description: string;
+  expertise_level: string;
+  expected_duration: string;
+  skills: string[];
+  total_budget: string;
+  published_at: string | null;
+  created_at: string | null;
+  companyName: string;
+  clientCountry?: string | null;
+  paymentVerified: boolean;
+  proposalCount?: number;
+  matchScore?: number;
+  savedAt?: string | null;
+};
+
+const emptySavedJobs: ApiJob[] = [];
 
 export const proposalRange = (range: string) => {
   if (range === "Less than 5") return { maxProposals: "4" };
@@ -64,9 +85,18 @@ export function FreelancerDashboard() {
   const { getToken } = useAuth();
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState("Best matches");
-  const [saved, setSaved] = useState<number[]>([]);
   const [proposalJob, setProposalJob] = useState<Job | null>(null);
   const [filters, setFilters] = useState<JobFilters>(emptyJobFilters);
+  const [saveCooldowns, setSaveCooldowns] = useState<Record<string, number>>(
+    {},
+  );
+  // eslint-disable-next-line react-hooks/purity
+  const [cooldownNow, setCooldownNow] = useState(Date.now());
+  const [savingJobIds, setSavingJobIds] = useState<string[]>([]);
+  const [optimisticSavedJobs, setOptimisticSavedJobs] = useState<
+    Record<string, boolean>
+  >({});
+
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -170,6 +200,55 @@ export function FreelancerDashboard() {
     },
   });
 
+  const { data: savedJobs = emptySavedJobs, isLoading: savedJobsLoading } =
+    useQuery<ApiJob[]>({
+      queryKey: ["saved-jobs"],
+      enabled: Boolean(user),
+      queryFn: async () => {
+        const token = await getToken();
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URI}/jobs/saved?role=freelancer`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+            cache: "no-store",
+          },
+        );
+        const result = await response.json();
+        if (!response.ok) {
+          throw new Error(result.message || "Saved jobs could not be loaded.");
+        }
+        return result.data;
+      },
+    });
+
+  const savedJobIds = useMemo(
+    () => new Set(savedJobs.map((job) => job.id)),
+    [savedJobs],
+  );
+
+  const effectiveSaveCooldowns = useMemo(() => {
+    const deadlines = { ...saveCooldowns };
+    savedJobs.forEach((job) => {
+      const savedAt = new Date(job.savedAt ?? 0).getTime();
+      deadlines[job.id] = Math.max(
+        deadlines[job.id] ?? 0,
+        Number.isNaN(savedAt) ? 0 : savedAt + 5_000,
+      );
+    });
+    return deadlines;
+  }, [saveCooldowns, savedJobs]);
+
+  useEffect(() => {
+    if (
+      !Object.values(effectiveSaveCooldowns).some(
+        (deadline) => deadline > cooldownNow,
+      )
+    )
+      return;
+    const interval = window.setInterval(() => setCooldownNow(Date.now()), 500);
+    return () => window.clearInterval(interval);
+  }, [cooldownNow, effectiveSaveCooldowns]);
+
   const query = useMemo(() => {
     const params = new URLSearchParams({
       role: "freelancer",
@@ -220,28 +299,27 @@ export function FreelancerDashboard() {
     },
   });
 
-  console.log(jobs);
+  const mapApiJob = (job: any): Job => ({
+    id: job.id,
+    title: job.title,
+    company: job.companyName,
+    verified: job.paymentVerified,
+    posted: format(job.published_at ?? job.created_at ?? new Date()),
+    type: "Fixed price",
+    budget: `$${Number(job.total_budget).toLocaleString()}`,
+    level: job.expertise_level,
+    duration: job.expected_duration,
+    description: job.description,
+    skills: job.skills,
+    screeningQuestions: job.screening_questions ?? [],
+    proposals: String(job.proposalCount),
+    hires: job.hireCount ?? 0,
+    featured: (job.matchScore ?? 0) >= 4,
+  });
 
   const mappedJobs = useMemo<Job[]>(
-    () =>
-      jobs.map((job: any) => ({
-        id: job.id,
-        title: job.title,
-        company: job.companyName,
-        verified: job.paymentVerified,
-        posted: format(job.published_at ?? job.created_at ?? new Date()),
-        type: "Fixed price",
-        budget: `$${Number(job.total_budget).toLocaleString()}`,
-        level: job.expertise_level,
-        duration: job.expected_duration,
-        description: job.description,
-        skills: job.skills,
-        screeningQuestions: job.screening_questions ?? [],
-        proposals: String(job.proposalCount),
-        hires: job.hireCount ?? 0,
-        featured: (job.matchScore ?? 0) >= 4,
-      })),
-    [activeTab, jobs],
+    () => (activeTab === "Saved jobs" ? savedJobs : jobs).map(mapApiJob),
+    [activeTab, jobs, savedJobs],
   );
 
   const openProposalModal = (job: Job) => {
@@ -274,17 +352,15 @@ export function FreelancerDashboard() {
         .join(" ")
         .toLowerCase();
       if (query && !searchable.includes(query)) return false;
-      // if (activeTab === "Saved jobs") return saved.includes(job?.id);
+      if (
+        activeTab === "Saved jobs" &&
+        !(optimisticSavedJobs[job.id] ?? savedJobIds.has(job.id))
+      ) {
+        return false;
+      }
       return true;
     });
-  }, [activeTab, mappedJobs, saved, search]);
-
-  const toggleSaved = (id: number) =>
-    setSaved((current) =>
-      current.includes(id)
-        ? current.filter((item) => item !== id)
-        : [...current, id],
-    );
+  }, [mappedJobs, mappedJobs, optimisticSavedJobs, savedJobIds, search]);
 
   const getGreeting = () => {
     const hour = new Date().getHours();
@@ -294,6 +370,73 @@ export function FreelancerDashboard() {
     if (hour >= 17 && hour < 21) return "Good evening";
 
     return "Welcome back";
+  };
+
+  const toggleSaved = async (id: string) => {
+    if (
+      (effectiveSaveCooldowns[id] ?? 0) > Date.now() ||
+      savingJobIds.includes(id)
+    ) {
+      return;
+    }
+
+    const isSaved = optimisticSavedJobs[id] ?? savedJobIds.has(id);
+    const optimisticsState = !isSaved;
+    const cooldownDeadline = Date.now() + 5_000;
+
+    setOptimisticSavedJobs((current) => ({
+      ...current,
+      [id]: optimisticsState,
+    }));
+
+    setSaveCooldowns((current) => ({
+      ...current,
+      [id]: cooldownDeadline,
+    }));
+
+    setCooldownNow(Date.now());
+
+    setSavingJobIds((current) => [...current, id]);
+
+    try {
+      const token = await getToken();
+
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URI}/jobs/saved/${id}?role=freelancer`,
+        {
+          method: isSaved ? "DELETE" : "POST",
+          headers: { Authorization: `Bearer ${token}` },
+        },
+      );
+
+      if (!response.ok) {
+        if (response.status === 429) {
+          setOptimisticSavedJobs((current) => {
+            const next = { ...current };
+            delete next[id];
+            return next;
+          });
+
+          return;
+        }
+      }
+
+      await queryClient.invalidateQueries({ queryKey: ["saved-jobs"] });
+
+      setOptimisticSavedJobs((current) => {
+        const next = { ...current };
+        delete next[id];
+        return next;
+      });
+    } catch {
+      setOptimisticSavedJobs((current) => {
+        const next = { ...current };
+        delete next[id];
+        return next;
+      });
+    } finally {
+      setSavingJobIds((current) => current.filter((jobId) => jobId !== id));
+    }
   };
 
   return (
@@ -375,15 +518,28 @@ export function FreelancerDashboard() {
             </div>
 
             <div className="mt-4 grid gap-4">
-              {jobsLoading ? (
+              {(activeTab === "Saved jobs" ? savedJobsLoading : jobsLoading) ? (
                 <JobCardsSkeleton />
               ) : (
                 visibleJobs.map((job) => (
                   <JobCard
                     key={job.id}
                     job={job}
-                    saved={saved.includes(job.id)}
+                    saved={
+                      optimisticSavedJobs[job.id] ?? savedJobIds.has(job.id)
+                    }
                     onSave={() => void toggleSaved(job.id)}
+                    saveDisabled={
+                      savingJobIds.includes(job.id) ||
+                      (effectiveSaveCooldowns[job.id] ?? 0) > cooldownNow
+                    }
+                    saveCooldownSeconds={Math.max(
+                      0,
+                      Math.ceil(
+                        ((effectiveSaveCooldowns[job.id] ?? 0) - cooldownNow) /
+                          500,
+                      ),
+                    )}
                     onPropose={() => openProposalModal(job)}
                     hasApplied={appliedJobIds.has(job.id)}
                     proposalMetadataLoading={proposalMetadataLoading}
