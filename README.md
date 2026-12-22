@@ -1,15 +1,33 @@
+<div align="center">
+
 # Zialem Marketplace
 
 Zialem Marketplace is a multi-role freelance marketplace for connecting clients with individual freelancers and agencies. It includes public talent and agency discovery, job posting and proposal workflows, contract and delivery management, direct messaging, notifications, settings, and administration tools.
 
+<p>
+  <a href="#monorepo-structure">Monorepo</a> •
+  <a href="#technology-stack">Tech Stack</a> •
+  <a href="#prerequisites">Prerequisites</a> •
+  <a href="#quick-start">Quick Start</a> •
+  <a href="#run-locally">Run Locally</a> •
+  <a href="#available-api-areas">API Areas</a> •
+  <a href="#useful-commands">Commands</a>
+</p>
+
+</div>
+
+## Monorepo Structure
+
 The repository is organized as a small monorepo:
 
-- `apps/landing-page` - public website, authentication entry points, talent directory, agency directory, and work listings
-- `apps/client-dashboard` - client workspace for posting jobs, reviewing proposals, hiring talent, and managing contracts
-- `apps/freelancer-dashboard` - freelancer workspace for finding jobs, submitting proposals, tracking contracts, and updating profiles
-- `apps/agency-dashboard` - agency workspace for teams, contracts, proposals, jobs, messages, and finances
-- `apps/admin-dashboard` - administrative dashboard
-- `services` - Express API, PostgreSQL data layer, Redis, NATS events, Clerk authentication, ImageKit uploads, and Stripe payments
+| Directory | Description |
+| :--- | :--- |
+| `apps/landing-page` | Public website, authentication entry points, talent directory, agency directory, and work listings |
+| `apps/client-dashboard` | Client workspace for posting jobs, reviewing proposals, hiring talent, and managing contracts |
+| `apps/freelancer-dashboard` | Freelancer workspace for finding jobs, submitting proposals, tracking contracts, and updating profiles |
+| `apps/agency-dashboard` | Agency workspace for teams, contracts, proposals, jobs, messages, and finances |
+| `apps/admin-dashboard` | Administrative dashboard |
+| `services` | Express API, PostgreSQL data layer, Redis, NATS events, Clerk authentication, ImageKit uploads, and Stripe payments |
 
 ## Technology Stack
 
@@ -47,6 +65,9 @@ Redis will listen on `127.0.0.1:6380` and NATS on `127.0.0.1:4222`.
 
 Create `services/.env` and provide the required values:
 
+<details>
+<summary><strong>View <code>services/.env</code> template</strong></summary>
+
 ```dotenv
 PORT=4000
 NODE_ENV=development
@@ -67,6 +88,8 @@ STRIPE_WEBHOOK_SECRET=<stripe-webhook-secret>
 FREELANCER_DASHBOARD=http://localhost:3002
 ```
 
+</details>
+
 Apply the database migrations:
 
 ```powershell
@@ -78,6 +101,9 @@ npm run db:push
 
 Create a local `.env` file in each Next.js app that you plan to run. A typical landing-page and dashboard configuration is:
 
+<details>
+<summary><strong>View frontend <code>.env</code> template</strong></summary>
+
 ```dotenv
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=<clerk-publishable-key>
 CLERK_SECRET_KEY=<clerk-secret-key>
@@ -88,8 +114,11 @@ NEXT_PUBLIC_FREELANCER_DASHBOARD=http://localhost:3002
 NEXT_PUBLIC_SERVER_URI=http://localhost:4000/api/v1
 ```
 
+</details>
+
 For agency and admin apps, also use `NEXT_PUBLIC_SERVER_URI` and the Clerk variables where authentication is enabled.
 
+> [!WARNING]
 > Do not commit real credentials. Rotate any API keys that may previously have been committed to the repository.
 
 ### 4. Install dependencies
@@ -120,62 +149,19 @@ npm install
 
 Open separate PowerShell terminals.
 
-### API
+| Service | Directory | Command | URL |
+| :--- | :--- | :--- | :--- |
+| **API** | `services` | `npm run dev` | `http://localhost:4000` |
+| **Landing page** | `apps\landing-page` | `npm run dev -- -p 3000` | `http://localhost:3000` |
+| **Client dashboard** | `apps\client-dashboard` | `npm run dev -- -p 3001` | `http://localhost:3001` |
+| **Freelancer dashboard** | `apps\freelancer-dashboard` | `npm run dev` | `http://localhost:3002` |
+| **Agency dashboard** | `apps\agency-dashboard` | `npm run dev -- -p 3003` | `http://localhost:3003` |
+| **Admin dashboard** | `apps\admin-dashboard` | `npm run dev -- -p 3004` | `http://localhost:3004` |
 
-```powershell
-cd services
-npm run dev
-```
-
-The API runs at `http://localhost:4000`. Verify it with:
+Verify the API with:
 
 - `http://localhost:4000/`
 - `http://localhost:4000/api/v1/health`
-
-### Landing page
-
-```powershell
-cd apps\landing-page
-npm run dev -- -p 3000
-```
-
-Open `http://localhost:3000`.
-
-### Client dashboard
-
-```powershell
-cd apps\client-dashboard
-npm run dev -- -p 3001
-```
-
-Open `http://localhost:3001`.
-
-### Freelancer dashboard
-
-```powershell
-cd apps\freelancer-dashboard
-npm run dev
-```
-
-Open `http://localhost:3002`.
-
-### Agency dashboard
-
-```powershell
-cd apps\agency-dashboard
-npm run dev -- -p 3003
-```
-
-Open `http://localhost:3003`.
-
-### Admin dashboard
-
-```powershell
-cd apps\admin-dashboard
-npm run dev -- -p 3004
-```
-
-Open `http://localhost:3004`.
 
 ## Optional Stripe Webhooks
 
@@ -191,32 +177,37 @@ Set the generated webhook signing secret as `STRIPE_WEBHOOK_SECRET` in `services
 
 ## Available API Areas
 
-- `/api/v1/auth`
-- `/api/v1/client`
-- `/api/v1/freelancer`
-- `/api/v1/jobs`
-- `/api/v1/proposals`
-- `/api/v1/connects`
-- `/api/v1/notifications`
-- `/api/v1/health`
+| Endpoint | Endpoint |
+| :--- | :--- |
+| `/api/v1/auth` | `/api/v1/proposals` |
+| `/api/v1/client` | `/api/v1/connects` |
+| `/api/v1/freelancer` | `/api/v1/notifications` |
+| `/api/v1/jobs` | `/api/v1/health` |
 
 ## Useful Commands
 
-From `services`:
-
-```powershell
-npm run dev
-npm run typecheck
-npm run db:generate
-npm run db:migrate
-npm run db:push
-```
-
-From any Next.js app:
-
-```powershell
-npm run dev
-npm run build
-npm run lint
-npm run start
-```
+<table width="100%">
+  <tr>
+    <th align="left" width="50%">From <code>services</code></th>
+    <th align="left" width="50%">From any Next.js app</th>
+  </tr>
+  <tr>
+    <td valign="top">
+      <ul>
+        <li><code>npm run dev</code></li>
+        <li><code>npm run typecheck</code></li>
+        <li><code>npm run db:generate</code></li>
+        <li><code>npm run db:migrate</code></li>
+        <li><code>npm run db:push</code></li>
+      </ul>
+    </td>
+    <td valign="top">
+      <ul>
+        <li><code>npm run dev</code></li>
+        <li><code>npm run build</code></li>
+        <li><code>npm run lint</code></li>
+        <li><code>npm run start</code></li>
+      </ul>
+    </td>
+  </tr>
+</table>
