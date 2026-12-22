@@ -1,22 +1,34 @@
 <div align="center">
 
-# Zialem Marketplace
+# 🤝 Zialem Marketplace
+
+**Multi-Role Freelance & Agency Marketplace · Monorepo**
 
 Zialem Marketplace is a multi-role freelance marketplace for connecting clients with individual freelancers and agencies. It includes public talent and agency discovery, job posting and proposal workflows, contract and delivery management, direct messaging, notifications, settings, and administration tools.
 
 <p>
-  <a href="#monorepo-structure">Monorepo</a> •
-  <a href="#technology-stack">Tech Stack</a> •
-  <a href="#prerequisites">Prerequisites</a> •
-  <a href="#quick-start">Quick Start</a> •
-  <a href="#run-locally">Run Locally</a> •
-  <a href="#available-api-areas">API Areas</a> •
-  <a href="#useful-commands">Commands</a>
+  <img src="https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js 16" />
+  <img src="https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React 19" />
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Express-5-000000?style=for-the-badge&logo=express&logoColor=white" alt="Express 5" />
+  <img src="https://img.shields.io/badge/PostgreSQL-Neon-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL/Neon" />
+  <img src="https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white" alt="Redis" />
+  <img src="https://img.shields.io/badge/NATS-JetStream-27AAE1?style=for-the-badge&logo=natsdotio&logoColor=white" alt="NATS JetStream" />
+</p>
+
+<p>
+  <a href="#-monorepo-structure">Monorepo</a> •
+  <a href="#-technology-stack">Tech Stack</a> •
+  <a href="#-prerequisites">Prerequisites</a> •
+  <a href="#-quick-start">Quick Start</a> •
+  <a href="#-run-locally">Run Locally</a> •
+  <a href="#-available-api-areas">API Areas</a> •
+  <a href="#-useful-commands">Commands</a>
 </p>
 
 </div>
 
-## Monorepo Structure
+## 📂 Monorepo Structure
 
 The repository is organized as a small monorepo:
 
@@ -29,19 +41,26 @@ The repository is organized as a small monorepo:
 | `apps/admin-dashboard` | Administrative dashboard |
 | `services` | Express API, PostgreSQL data layer, Redis, NATS events, Clerk authentication, ImageKit uploads, and Stripe payments |
 
-## Technology Stack
+## 🧱 Technology Stack
 
-- Next.js 16, React 19, and TypeScript
-- Express 5 and Drizzle ORM
-- PostgreSQL/Neon
-- Redis
-- NATS JetStream
-- Clerk
-- ImageKit
-- Stripe
-- Tailwind CSS
+<div align="center">
 
-## Prerequisites
+<img src="https://img.shields.io/badge/Next.js_16-000000?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js 16" />
+<img src="https://img.shields.io/badge/React_19-20232A?style=flat-square&logo=react&logoColor=61DAFB" alt="React 19" />
+<img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+<img src="https://img.shields.io/badge/Express_5-000000?style=flat-square&logo=express&logoColor=white" alt="Express 5" />
+<img src="https://img.shields.io/badge/Drizzle_ORM-C5F74F?style=flat-square&logo=drizzle&logoColor=black" alt="Drizzle ORM" />
+<img src="https://img.shields.io/badge/PostgreSQL%2FNeon-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL/Neon" />
+<img src="https://img.shields.io/badge/Redis-DC382D?style=flat-square&logo=redis&logoColor=white" alt="Redis" />
+<img src="https://img.shields.io/badge/NATS_JetStream-27AAE1?style=flat-square&logo=natsdotio&logoColor=white" alt="NATS JetStream" />
+<img src="https://img.shields.io/badge/Clerk-6C47FF?style=flat-square&logo=clerk&logoColor=white" alt="Clerk" />
+<img src="https://img.shields.io/badge/ImageKit-1E88E5?style=flat-square" alt="ImageKit" />
+<img src="https://img.shields.io/badge/Stripe-635BFF?style=flat-square&logo=stripe&logoColor=white" alt="Stripe" />
+<img src="https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+
+</div>
+
+## 📋 Prerequisites
 
 - Node.js 20.9 or newer
 - npm
@@ -50,7 +69,7 @@ The repository is organized as a small monorepo:
 - Clerk application credentials
 - Optional: ImageKit, Stripe, and Stripe CLI credentials
 
-## Quick Start
+## 🚀 Quick Start
 
 ### 1. Start Redis and NATS
 
@@ -145,7 +164,7 @@ cd ..\..\services
 npm install
 ```
 
-## Run Locally
+## ⚡ Run Locally
 
 Open separate PowerShell terminals.
 
@@ -158,12 +177,12 @@ Open separate PowerShell terminals.
 | **Agency dashboard** | `apps\agency-dashboard` | `npm run dev -- -p 3003` | `http://localhost:3003` |
 | **Admin dashboard** | `apps\admin-dashboard` | `npm run dev -- -p 3004` | `http://localhost:3004` |
 
-Verify the API with:
+> [!TIP]
+> Verify the API with:
+> - `http://localhost:4000/`
+> - `http://localhost:4000/api/v1/health`
 
-- `http://localhost:4000/`
-- `http://localhost:4000/api/v1/health`
-
-## Optional Stripe Webhooks
+## 💳 Optional Stripe Webhooks
 
 Install the Stripe CLI, authenticate it, and forward webhook events to the API:
 
@@ -175,7 +194,7 @@ stripe listen --all-snapshot --forward-to localhost:4000/api/v1/connects/webhook
 
 Set the generated webhook signing secret as `STRIPE_WEBHOOK_SECRET` in `services/.env`.
 
-## Available API Areas
+## 📡 Available API Areas
 
 | Endpoint | Endpoint |
 | :--- | :--- |
@@ -184,7 +203,7 @@ Set the generated webhook signing secret as `STRIPE_WEBHOOK_SECRET` in `services
 | `/api/v1/freelancer` | `/api/v1/notifications` |
 | `/api/v1/jobs` | `/api/v1/health` |
 
-## Useful Commands
+## 🛠️ Useful Commands
 
 <table width="100%">
   <tr>
@@ -192,22 +211,14 @@ Set the generated webhook signing secret as `STRIPE_WEBHOOK_SECRET` in `services
     <th align="left" width="50%">From any Next.js app</th>
   </tr>
   <tr>
-    <td valign="top">
-      <ul>
-        <li><code>npm run dev</code></li>
-        <li><code>npm run typecheck</code></li>
-        <li><code>npm run db:generate</code></li>
-        <li><code>npm run db:migrate</code></li>
-        <li><code>npm run db:push</code></li>
-      </ul>
-    </td>
-    <td valign="top">
-      <ul>
-        <li><code>npm run dev</code></li>
-        <li><code>npm run build</code></li>
-        <li><code>npm run lint</code></li>
-        <li><code>npm run start</code></li>
-      </ul>
-    </td>
+    <td valign="top"><pre><code>npm run dev
+npm run typecheck
+npm run db:generate
+npm run db:migrate
+npm run db:push</code></pre></td>
+    <td valign="top"><pre><code>npm run dev
+npm run build
+npm run lint
+npm run start</code></pre></td>
   </tr>
 </table>
